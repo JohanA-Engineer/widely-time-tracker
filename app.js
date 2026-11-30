@@ -7985,6 +7985,13 @@ function renderArtsBill() {
     : "Después de enviarla, márcala como cobrada para que estas piezas no se vuelvan a cobrar.");
 }
 
+// Perfil de Lina: el propio si es ella quien abre la cuenta; si es otra administradora, el de la lista de usuarios
+function getLinaProfile() {
+  if (isLinaSession()) return state.userProfile || {};
+  const isLina = u => MASTER_ADMIN_EMAILS.includes(String(u?.email || "").trim().toLowerCase());
+  return (state.users || []).find(isLina) || {};
+}
+
 function fillArtsBillParties(worker) {
   const banking = loadWorkerBankingPrefs(worker.id, { withDefaults: false });
   const set = (id, text) => { const el = byId(id); if (el) el.textContent = text; };
@@ -7992,10 +7999,13 @@ function fillArtsBillParties(worker) {
   set("artsBillWorkerName", worker.nombre || "");
   set("artsBillWorkerDoc", banking.idNumber ? `C.C. ${banking.idNumber}` : "");
   set("artsBillWorkerContact", [worker.email, banking.phone].filter(Boolean).join(" · "));
-  set("artsBillBank", banking.bank || "");
-  set("artsBillAccountType", banking.accountType || "");
-  set("artsBillAccountNumber", banking.accountNumber || "");
-  set("artsBillPaymentKey", worker.llave ? `${worker.tipoLlave ? worker.tipoLlave + ": " : ""}${worker.llave}` : "");
+  // El pago se consigna a la cuenta de Lina (sale de su perfil, igual que en la cuenta de la agencia)
+  const lina = getLinaProfile();
+  set("artsBillAccountHolder", lina.titularCuenta || lina.nombre || "Lina De La Espriella");
+  set("artsBillBank", lina.banco || "");
+  set("artsBillAccountType", lina.tipoCuenta || "");
+  set("artsBillAccountNumber", lina.numeroCuenta || "");
+  set("artsBillPaymentKey", lina.llave ? `${lina.tipoLlave ? lina.tipoLlave + ": " : ""}${lina.llave}` : "");
   set("artsBillSignName", worker.nombre || "");
   set("artsBillSignDoc", banking.idNumber ? `C.C. ${banking.idNumber}` : "");
 }
