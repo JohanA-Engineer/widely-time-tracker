@@ -3013,10 +3013,11 @@
         <!-- Valor total -->
         <div class="p-3.5 sm:p-4 rounded-xl bg-paper border-2 border-ink text-xs">
           <div class="flex flex-col sm:flex-row items-baseline justify-between gap-1">
-            <span class="text-xs uppercase font-bold tracking-wider text-ink">Valor total a cobrar:</span>
+            <span id="artsBillTotalLabel" class="text-xs uppercase font-bold tracking-wider text-ink">Valor total a cobrar:</span>
             <div class="text-right">
               <span id="artsBillTotal" class="text-2xl font-bold text-ink tabular-nums">$0.00 USD</span>
               <span id="artsBillTotalCop" class="block text-xs font-medium text-mid tabular-nums">≈ $0 COP</span>
+              <span id="artsBillPaidLine" class="block text-xs font-medium text-ink tabular-nums hidden"></span>
             </div>
           </div>
           <div class="mt-1.5 pt-1.5 border-t border-line text-xs text-ink">
@@ -3060,8 +3061,52 @@
           </div>
         </div>
 
+        <!-- Abonos: pagos parciales de esta cuenta (la tabla se imprime solo si hay abonos) -->
+        <div id="artsBillPaymentsBlock" class="hidden">
+          <div class="text-xs font-bold uppercase tracking-wider text-ink mb-2">Abonos recibidos</div>
+          <div class="border border-line rounded-xl overflow-x-auto">
+            <table class="w-full text-left text-xs min-w-[420px]">
+              <thead class="bg-muted text-ink font-semibold">
+                <tr>
+                  <th class="py-2 px-3">Fecha</th>
+                  <th class="py-2 px-3">Detalle</th>
+                  <th class="py-2 px-3 text-right">Valor</th>
+                  <th class="py-2 px-2 print:hidden" aria-label="Acciones"></th>
+                </tr>
+              </thead>
+              <tbody id="artsBillPaymentsBody" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <form id="formArtsPayment" class="print:hidden p-3 rounded-xl bg-muted border border-line text-xs space-y-2" autocomplete="off">
+          <div class="font-semibold text-ink">¿Ya pagaron una parte? Registra el abono</div>
+          <div class="arts-pay-fields">
+            <div>
+              <label for="artsPayAmount" class="block text-[11px] font-semibold text-ink mb-1">Valor (USD)</label>
+              <input type="number" id="artsPayAmount" step="0.01" min="0.01" max="100000" required placeholder="0.00" class="form-input w-full font-mono no-spinners">
+            </div>
+            <div>
+              <label for="artsPayDate" class="block text-[11px] font-semibold text-ink mb-1">Fecha</label>
+              <input type="date" id="artsPayDate" required class="form-input w-full font-mono text-xs">
+            </div>
+            <div class="arts-pay-note">
+              <label for="artsPayNote" class="block text-[11px] font-semibold text-ink mb-1">Detalle <span class="text-mid font-normal">(opcional)</span></label>
+              <input type="text" id="artsPayNote" maxlength="120" placeholder="Ej. Transferencia Widely Social" class="form-input w-full">
+            </div>
+            <button type="submit" id="btnAddArtsPayment" class="btn-ds btn-ds-primary btn-ds-sm"><i class="fa-solid fa-plus"></i><span>Agregar abono</span></button>
+          </div>
+        </form>
+
+        <!-- Qué cuentas de Lina se incluyen (no se imprime): las mismas de la cuenta de cobro semanal de la agencia -->
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink print:hidden">
+          <span class="text-mid">Cuentas para el pago:</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="artsShowCoBank" checked> Colombia</label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="artsShowUsBank"> Estados Unidos</label>
+        </div>
+
         <!-- Datos bancarios de Lina para el pago (editables; salen del perfil de Lina) -->
-        <div class="p-3.5 sm:p-4 rounded-xl bg-muted border border-line text-xs space-y-2.5" data-doc-section>
+        <div id="artsCoBankBlock" class="p-3.5 sm:p-4 rounded-xl bg-muted border border-line text-xs space-y-2.5" data-doc-section>
           <div class="text-[11px] font-bold uppercase tracking-wider text-ink border-b border-line pb-1.5">Información para consignación o transferencia</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div><span class="text-[10px] font-medium text-mid uppercase tracking-wider block">Titular</span><span id="artsBillAccountHolder" contenteditable="true" class="font-semibold border-b border-dashed border-faint outline-none px-1 block text-ink mt-0.5"></span></div>
@@ -3074,6 +3119,23 @@
 
         <!-- Firma -->
         <div class="pt-2 text-xs space-y-4">
+          <!-- Cuenta en EE. UU. de Lina (privada: se lee de su perfil privado, la misma de la cuenta semanal) -->
+          <div id="artsUsBankBlock" class="hidden p-3.5 sm:p-4 rounded-xl bg-muted border border-line text-xs space-y-2.5" data-doc-section>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-ink border-b border-line pb-1.5 flex items-center justify-between gap-2">
+              <span>Payment details (US account)</span>
+              <span id="artsUsStatus" class="text-[10px] text-mid font-normal normal-case print:hidden">Se editan en la cuenta de cobro semanal de la agencia</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><span class="text-[10px] font-medium text-mid uppercase tracking-wider block">Beneficiary name</span><span id="artsUsBeneficiary" contenteditable="true" class="font-semibold border-b border-dashed border-faint outline-none px-1 block text-ink mt-0.5"></span></div>
+              <div><span class="text-[10px] font-medium text-mid uppercase tracking-wider block">Bank name</span><span id="artsUsBankName" contenteditable="true" class="font-semibold border-b border-dashed border-faint outline-none px-1 block text-ink mt-0.5"></span></div>
+              <div><span class="text-[10px] font-medium text-mid uppercase tracking-wider block">Account type</span><span id="artsUsType" contenteditable="true" class="font-semibold border-b border-dashed border-faint outline-none px-1 block text-ink mt-0.5"></span></div>
+              <div><span class="text-[10px] font-medium text-mid uppercase tracking-wider block">Account number</span><span id="artsUsAccount" data-doc-required contenteditable="true" class="font-semibold border-b border-dashed border-faint outline-none px-1 block text-ink tabular-nums mt-0.5"></span></div>
+              <div><span class="text-[10px] font-medium text-mid uppercase tracking-wider block">Routing number (ACH)</span><span id="artsUsRouting" contenteditable="true" class="font-semibold border-b border-dashed border-faint outline-none px-1 block text-ink tabular-nums mt-0.5"></span></div>
+              <div><span class="text-[10px] font-medium text-mid uppercase tracking-wider block">SWIFT</span><span id="artsUsSwift" contenteditable="true" class="font-semibold border-b border-dashed border-faint outline-none px-1 block text-ink mt-0.5"></span></div>
+            </div>
+            <div><span class="text-[10px] font-medium text-mid uppercase tracking-wider block">Beneficiary address</span><span id="artsUsAddress" contenteditable="true" class="font-semibold border-b border-dashed border-faint outline-none px-1 block text-ink mt-0.5"></span></div>
+          </div>
+
           <p class="text-[11px] text-mid italic leading-relaxed">
             Certifico que las piezas y ajustes relacionados fueron diseñados y entregados a satisfacción.
           </p>

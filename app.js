@@ -179,6 +179,7 @@ let clientsUnsubscribe = null;
 let usersUnsubscribe = null;
 let todosUnsubscribe = null;
 let artsUnsubscribe = null;
+let artPaymentsUnsubscribe = null;
 let adminsConfigUnsubscribe = null;
 
 /* ============================================================================
@@ -195,6 +196,7 @@ let state = {
   payments: [],     // Colección 'pagos'
   clients: [],      // Colección 'clientes'
   arts: [],         // Colección 'artes' (piezas y ajustes por diseñadora; solo administradores)
+  artPayments: [],  // Colección 'abonosArtes' (pagos parciales de cada cuenta de cobro de artes)
   currentUser: null, // Firebase Auth user
   userProfile: null, // Perfil activo { uid, nombre, email, rol, trabajadorId }
   filterPeriod: "all", // Filtro de liquidación: 'all', 'this_week', 'this_month', 'current_fortnight', 'last_month'
@@ -1402,8 +1404,10 @@ function setupFirestoreListeners(profile) {
     if (adminsConfigUnsubscribe) { adminsConfigUnsubscribe(); adminsConfigUnsubscribe = null; }
     if (todosUnsubscribe) { todosUnsubscribe(); todosUnsubscribe = null; }
     if (artsUnsubscribe) { artsUnsubscribe(); artsUnsubscribe = null; }
+    if (artPaymentsUnsubscribe) { artPaymentsUnsubscribe(); artPaymentsUnsubscribe = null; }
     state.todos = [];
     state.arts = [];
+    state.artPayments = [];
     state.tasks = [];
     state.payments = [];
     state.users = [];
@@ -1634,6 +1638,20 @@ function setupFirestoreListeners(profile) {
     });
   } else {
     state.arts = [];
+  }
+
+  // 10. ABONOS DE LAS CUENTAS DE COBRO DE ARTES (solo administradoras)
+  if (artPaymentsUnsubscribe) { artPaymentsUnsubscribe(); artPaymentsUnsubscribe = null; }
+  if (isAdmin) {
+    artPaymentsUnsubscribe = onSnapshot(collection(db, "abonosArtes"), (snapshot) => {
+      state.artPayments = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (currentCollaboratorId) renderArtsSection();
+      if (currentStatementDocType === "arts" && !elements.statementModal?.classList.contains("hidden")) renderArtsBill();
+    }, (error) => {
+      console.warn("[Firestore] Aviso en sincronización de abonos de artes:", error.message);
+    });
+  } else {
+    state.artPayments = [];
   }
 
   // 7. USUARIOS REGISTRADOS: Acceso total para Administradores (Requisito 3)
@@ -7761,7 +7779,8 @@ function artRowHtml(art) {
     : `<input type="checkbox" class="arts-check" data-art-select="${id}" ${artsSelection.has(art.id) ? "checked" : ""} aria-label="Incluir ${escapeHtml(art.pieza || "pieza")} en la cuenta de cobro">`;
   const badges = [
     `<span class="todo-badge arts-type-${art.tipo === "ajuste" ? "ajuste" : "pieza"}">${ART_TYPE_LABELS[art.tipo] || "Pieza nueva"}</span>`,
-    billed && art.cuentaNumero ? `<button type="button" class="todo-badge arts-bill-link" data-art-action="reprint" data-art-bill="${escapeHtml(art.cuentaNumero)}" title="Ver la cuenta de cobro"><i class="fa-solid fa-file-invoice-dollar"></i>&nbsp;${escapeHtml(art.cuentaNumero)}</button>` : ""
+    billed && art.cuentaNumero ? `<button type="button" class="todo-badge arts-bill-link" data-art-action="reprint" data-art-bill="${escapeHtml(art.cuentaNumero)}" title="Ver la cuenta de cobro"><i class="fa-solid fa-file-invoice-dollar"></i>&nbsp;${escapeHtml(art.cuentaNumero)}</button>` : "",
+    billed && art.cuentaNumero ? artsBillStatusBadge(art.trabajadorId, art.cuentaNumero) : ""
   ].join("");
   const actions = billed
     ? `<button type="button" class="btn-ds btn-ds-ghost btn-ds-sm btn-icon-only" data-art-action="unbill" data-art-id="${id}" aria-label="Volver a por cobrar" title="Volver a por cobrar"><i class="fa-solid fa-rotate-left"></i></button>`
@@ -7918,11 +7937,122 @@ async function handleArtAction(action, art) {
   }
 }
 
+// Abonos: pagos parciales de una cuenta de cobro de artes, guardados por número de cuenta
+function getWorkerArtPayments(workerId) {
+  return (state.artPayments || []).filter(p => p.trabajadorId === workerId);
+}
+
+function getBillPayments(workerId, number) {
+  return getWorkerArtPayments(workerId).filter(p => p.cuentaNumero === number)
+    .sort((a, b) => (a.fecha || "").localeCompare(b.fecha || ""));
+}
+
+function getBillTotals(workerId, number, itemIds) {
+  const items = itemIds
+    ? itemIds.map(id => state.arts.find(a => a.id === id)).filter(Boolean)
+    : getWorkerArts(workerId).filter(a => a.cuentaNumero === number);
+  const total = Number(items.reduce((acc, a) => acc + (Number(a.valor) || 0), 0).toFixed(2));
+  const paid = Number(getBillPayments(workerId, number).reduce((acc, p) => acc + (Number(p.monto) || 0), 0).toFixed(2));
+  return { total, paid, balance: Number(Math.max(total - paid, 0).toFixed(2)) };
+}
+
+// Insignia de pago en la lista de cobradas: "Pagada" o "Abonado $X · faltan $Y"
+function artsBillStatusBadge(workerId, number) {
+  const { total, paid, balance } = getBillTotals(workerId, number);
+  if (paid <= 0) return "";
+  if (balance <= 0.005) return `<span class="todo-badge arts-paid-badge">Pagada</span>`;
+  return `<span class="todo-badge arts-partial-badge">Abonado ${money(paid)} · faltan ${money(balance)}</span>`;
+}
+
+async function handleAddArtsPayment(e) {
+  e.preventDefault();
+  if (!isAdminSession() || currentStatementDocType !== "arts") return;
+  const worker = state.workers.find(w => w.id === currentStatementWorkerId);
+  if (!worker) return;
+  const monto = parseFloat(byId("artsPayAmount").value);
+  const fecha = byId("artsPayDate").value;
+  const { balance } = getBillTotals(worker.id, artsBillNumber, artsBillItemIds);
+  if (isNaN(monto) || monto <= 0) { showToast("Escribe el valor del abono en USD.", "warning"); return; }
+  if (monto > balance + 0.005) { showToast(`El abono supera el saldo pendiente (${money(balance)}).`, "warning"); return; }
+  if (!fecha) { showToast("Elige la fecha del abono.", "warning"); return; }
+  const data = {
+    trabajadorId: worker.id,
+    cuentaNumero: artsBillNumber,
+    monto: Number(monto.toFixed(2)),
+    fecha,
+    nota: byId("artsPayNote").value.trim().slice(0, 120)
+  };
+  try {
+    if (db) {
+      await addDoc(collection(db, "abonosArtes"), { ...data, creadoPorUid: state.currentUser?.uid || "", creadoEn: serverTimestamp() });
+    } else {
+      state.artPayments.push({ id: `local-${Date.now()}`, ...data });
+    }
+    byId("artsPayAmount").value = "";
+    byId("artsPayNote").value = "";
+    showToast(`Abono de ${money(data.monto)} registrado en la cuenta ${artsBillNumber}.`, "success");
+    renderArtsBill();
+    renderArtsSection();
+  } catch (err) {
+    console.error("[Artes] Error al registrar el abono:", err);
+    showToast("No se pudo registrar el abono: " + err.message, "error");
+  }
+}
+
+async function deleteArtsPayment(paymentId) {
+  const payment = state.artPayments.find(p => p.id === paymentId);
+  if (!payment || !window.confirm(`¿Eliminar el abono de ${money(payment.monto)} del ${payment.fecha}?`)) return;
+  try {
+    if (db) await deleteDoc(doc(db, "abonosArtes", paymentId));
+    else state.artPayments = state.artPayments.filter(p => p.id !== paymentId);
+    showToast("Abono eliminado.", "info");
+    renderArtsBill();
+    renderArtsSection();
+  } catch (err) {
+    console.error("[Artes] Error al eliminar el abono:", err);
+    showToast("No se pudo eliminar el abono: " + err.message, "error");
+  }
+}
+
+// Cuenta en EE. UU. de Lina: la misma de la cuenta semanal de la agencia (/privado, solo la lee Lina)
+const ARTS_US_FIELDS = {
+  beneficiario: "artsUsBeneficiary", banco: "artsUsBankName", tipoCuenta: "artsUsType",
+  numeroCuenta: "artsUsAccount", routing: "artsUsRouting", swift: "artsUsSwift", direccion: "artsUsAddress"
+};
+
+function updateArtsBankBlocks() {
+  byId("artsCoBankBlock")?.classList.toggle("hidden", !byId("artsShowCoBank")?.checked);
+  byId("artsUsBankBlock")?.classList.toggle("hidden", !byId("artsShowUsBank")?.checked);
+}
+
+async function loadArtsUsBank() {
+  Object.values(ARTS_US_FIELDS).forEach(id => { const el = byId(id); if (el) el.textContent = ""; });
+  const status = byId("artsUsStatus");
+  if (status) status.textContent = "Se editan en la cuenta de cobro semanal de la agencia";
+  if (!isLinaSession()) {
+    if (status) status.textContent = "Solo Lina puede ver estos datos privados";
+    return;
+  }
+  if (!db || !state.currentUser?.uid) return;
+  try {
+    const snap = await getDoc(doc(db, "privado", state.currentUser.uid));
+    if (snap.exists()) {
+      const data = snap.data();
+      Object.entries(ARTS_US_FIELDS).forEach(([key, id]) => { const el = byId(id); if (el) el.textContent = data[key] || ""; });
+      if (byId("artsShowUsBank")) byId("artsShowUsBank").checked = true;
+      updateArtsBankBlocks();
+    }
+  } catch (err) {
+    console.warn("[Privado] No se pudieron cargar los datos de EE. UU. para la cuenta de artes:", err.message);
+  }
+}
+
 // Consecutivo por colaboradora: CA-AAAA-INICIALES-001, 002…
 function nextArtsBillNumber(worker) {
   const initials = (worker.nombre || "D").split(/\s+/).filter(Boolean).slice(0, 3).map(p => p.charAt(0).toUpperCase()).join("") || "D";
   const prefix = `CA-${new Date().getFullYear()}-${initials}-`;
-  const used = new Set(getWorkerArts(worker.id).map(a => a.cuentaNumero).filter(n => n && n.startsWith(prefix)));
+  const used = new Set([...getWorkerArts(worker.id), ...getWorkerArtPayments(worker.id)]
+    .map(a => a.cuentaNumero).filter(n => n && n.startsWith(prefix)));
   let n = used.size + 1;
   while (used.has(prefix + String(n).padStart(3, "0"))) n++;
   return prefix + String(n).padStart(3, "0");
@@ -7965,9 +8095,47 @@ function renderArtsBill() {
       </tr>`
     : `<tr><td colspan="6" class="py-4 text-center text-mid">No hay piezas en esta cuenta de cobro.</td></tr>`;
 
-  set("artsBillTotal", `${money(total)} USD`);
-  set("artsBillTotalCop", `≈ ${formatCop(total * getActiveTrmRate())}`);
-  set("artsBillWords", numeroALetras(total));
+  // Abonos: si ya pagaron una parte, el valor a cobrar es el saldo pendiente
+  const payments = getBillPayments(worker.id, artsBillNumber);
+  const paid = Number(payments.reduce((acc, p) => acc + (Number(p.monto) || 0), 0).toFixed(2));
+  const balance = Number(Math.max(total - paid, 0).toFixed(2));
+  const hasPayments = payments.length > 0;
+  const due = hasPayments ? balance : total;
+  set("artsBillTotalLabel", hasPayments ? (balance <= 0.005 ? "Cuenta pagada · saldo:" : "Saldo pendiente por cobrar:") : "Valor total a cobrar:");
+  set("artsBillTotal", `${money(due)} USD`);
+  set("artsBillTotalCop", `≈ ${formatCop(due * getActiveTrmRate())}`);
+  set("artsBillWords", numeroALetras(due));
+  const paidLine = byId("artsBillPaidLine");
+  if (paidLine) {
+    paidLine.textContent = hasPayments ? `Total ${money(total)} · abonado −${money(paid)}` : "";
+    paidLine.classList.toggle("hidden", !hasPayments);
+  }
+  byId("artsBillPaymentsBlock")?.classList.toggle("hidden", !hasPayments);
+  const payBody = byId("artsBillPaymentsBody");
+  if (payBody) {
+    payBody.innerHTML = payments.map(p => `
+      <tr>
+        <td class="py-2 px-3 tabular-nums whitespace-nowrap">${escapeHtml(p.fecha || "-")}</td>
+        <td class="py-2 px-3">${escapeHtml(p.nota || "Abono")}</td>
+        <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap font-semibold">${money(p.monto)}</td>
+        <td class="py-1 px-2 text-right print:hidden"><button type="button" class="btn-ds btn-ds-ghost btn-ds-sm btn-icon-only todo-delete" data-arts-payment-delete="${escapeHtml(p.id)}" aria-label="Eliminar abono"><i class="fa-regular fa-trash-can"></i></button></td>
+      </tr>`).join("") + `
+      <tr class="bg-muted font-semibold">
+        <td class="py-2 px-3" colspan="2">Total abonado</td>
+        <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap">${money(paid)}</td>
+        <td class="print:hidden"></td>
+      </tr>
+      <tr class="font-bold">
+        <td class="py-2 px-3" colspan="2">Saldo pendiente</td>
+        <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap">${money(balance)}</td>
+        <td class="print:hidden"></td>
+      </tr>`;
+  }
+  const payForm = byId("formArtsPayment");
+  if (payForm) {
+    payForm.classList.toggle("hidden", items.length === 0 || balance <= 0.005);
+    if (!byId("artsPayDate").value) byId("artsPayDate").value = getTodayKey();
+  }
   set("artsBillPieces", `${pieces.length} · ${money(sum(pieces))}`);
   set("artsBillAdjustments", `${adjustments.length} · ${money(sum(adjustments))}`);
   set("artsBillSummaryTotal", money(total));
@@ -8031,6 +8199,11 @@ function openArtsBillModal(itemIds, billNumber) {
   if (elements.btnPrintStatementLabel) elements.btnPrintStatementLabel.textContent = "Imprimir / Guardar en PDF";
 
   fillArtsBillParties(worker);
+  if (byId("artsShowCoBank")) byId("artsShowCoBank").checked = true;
+  if (byId("artsShowUsBank")) byId("artsShowUsBank").checked = false;
+  if (byId("artsPayDate")) byId("artsPayDate").value = getTodayKey();
+  updateArtsBankBlocks();
+  loadArtsUsBank();
   renderArtsBill();
   elements.statementModal?.classList.remove("hidden");
   elements.statementModal?.classList.add("flex");
@@ -8074,6 +8247,13 @@ function setupArtsListeners() {
     openArtsBillModal(ids);
   });
   byId("btnArtsMarkBilled")?.addEventListener("click", markArtsBillAsBilled);
+  byId("formArtsPayment")?.addEventListener("submit", handleAddArtsPayment);
+  byId("artsShowCoBank")?.addEventListener("change", updateArtsBankBlocks);
+  byId("artsShowUsBank")?.addEventListener("change", updateArtsBankBlocks);
+  byId("artsBillPaymentsBody")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-arts-payment-delete]");
+    if (btn) deleteArtsPayment(btn.dataset.artsPaymentDelete);
+  });
   byId("collabArtsCard")?.addEventListener("click", (e) => {
     const tab = e.target.closest("[data-arts-filter]");
     if (tab) {
@@ -8810,6 +8990,7 @@ function closeStatementModal() {
   elements.statementModal?.classList.add("hidden");
   elements.statementModal?.classList.remove("flex");
   Object.values(US_BANK_FIELDS).forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ""; });
+  Object.values(ARTS_US_FIELDS).forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ""; });
 }
 
 /* ============================================================================

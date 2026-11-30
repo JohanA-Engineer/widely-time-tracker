@@ -3179,6 +3179,11 @@ html.nav-wheel-open { overflow: hidden; }
 .arts-bill-link:hover { text-decoration: underline; }
 .arts-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-soft); }
 .arts-footer .btn-ds:disabled { opacity: 0.45; cursor: not-allowed; }
+.arts-pay-fields { display: grid; grid-template-columns: 120px 150px minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.arts-paid-badge { background: #D7F5EE; color: #0B5C53; }
+.arts-partial-badge { background: #FFF4CC; color: #5A4500; border: 1px dashed #B38600; }
+:root.dark .arts-paid-badge { background: rgb(18 181 166 / 0.18); color: #7FE3D8; }
+:root.dark .arts-partial-badge { background: rgb(255 200 58 / 0.14); color: #FFD98A; border-color: #B38600; }
 @media (max-width: 767px) {
   .arts-fields { grid-template-columns: minmax(0, 1fr); }
   .arts-form-actions .btn-ds { flex: 1; justify-content: center; }
@@ -3187,4 +3192,6 @@ html.nav-wheel-open { overflow: hidden; }
   .arts-row .arts-value { margin-left: 32px; }
   .arts-row .ds-actions { margin-left: auto; }
   .arts-footer .btn-ds { width: 100%; justify-content: center; }
+  .arts-pay-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .arts-pay-fields .arts-pay-note, .arts-pay-fields .btn-ds { grid-column: 1 / -1; justify-content: center; }
 }
