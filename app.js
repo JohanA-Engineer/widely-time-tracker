@@ -8101,7 +8101,7 @@ function renderArtsBill() {
   const balance = Number(Math.max(total - paid, 0).toFixed(2));
   const hasPayments = payments.length > 0;
   const due = hasPayments ? balance : total;
-  set("artsBillTotalLabel", hasPayments ? (balance <= 0.005 ? "Cuenta pagada · saldo:" : "Saldo pendiente por cobrar:") : "Valor total a cobrar:");
+  set("artsBillTotalLabel", hasPayments ? (balance <= 0.005 ? "Cuenta pagada · saldo:" : "Total a cobrar (menos abonos):") : "Valor total a cobrar:");
   set("artsBillTotal", `${money(due)} USD`);
   set("artsBillTotalCop", `≈ ${formatCop(due * getActiveTrmRate())}`);
   set("artsBillWords", numeroALetras(due));
@@ -8138,7 +8138,26 @@ function renderArtsBill() {
   }
   set("artsBillPieces", `${pieces.length} · ${money(sum(pieces))}`);
   set("artsBillAdjustments", `${adjustments.length} · ${money(sum(adjustments))}`);
-  set("artsBillSummaryTotal", money(total));
+  // El abono se resta del total en todo el documento: tabla de piezas, resumen y valor a cobrar
+  set("artsBillSummaryTotal", money(due));
+  set("artsBillSummaryTotalLabel", hasPayments ? "Total a cobrar" : "Total");
+  set("artsBillSummaryPaid", `−${money(paid)}`);
+  byId("artsBillSummaryPaidCard")?.classList.toggle("hidden", !hasPayments);
+  const summaryGrid = byId("artsBillSummaryGrid");
+  summaryGrid?.classList.toggle("grid-cols-3", !hasPayments);
+  summaryGrid?.classList.toggle("grid-cols-2", hasPayments);
+  summaryGrid?.classList.toggle("sm:grid-cols-4", hasPayments);
+  if (hasPayments && items.length) {
+    byId("artsBillBody").insertAdjacentHTML("beforeend", `
+      <tr class="font-semibold">
+        <td class="py-2 px-3" colspan="5">Menos abonos recibidos (${payments.length})</td>
+        <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap">−${money(paid)}</td>
+      </tr>
+      <tr class="bg-muted font-bold">
+        <td class="py-2 px-3" colspan="5">Total a cobrar</td>
+        <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap">${money(balance)}</td>
+      </tr>`);
+  }
 
   const allBilled = items.length > 0 && items.every(isArtBilled);
   const markBtn = byId("btnArtsMarkBilled");

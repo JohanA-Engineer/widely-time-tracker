@@ -3046,7 +3046,7 @@
         </div>
 
         <!-- Resumen -->
-        <div class="grid grid-cols-3 gap-2.5 text-center text-xs">
+        <div id="artsBillSummaryGrid" class="grid grid-cols-3 gap-2.5 text-center text-xs">
           <div class="p-2.5 rounded-lg bg-muted border border-line">
             <span class="text-[10px] uppercase font-semibold tracking-wider text-mid block">Piezas nuevas</span>
             <span id="artsBillPieces" class="font-bold text-ink text-sm tabular-nums mt-0.5 block">0 · $0.00</span>
@@ -3055,8 +3055,12 @@
             <span class="text-[10px] uppercase font-semibold tracking-wider text-mid block">Ajustes</span>
             <span id="artsBillAdjustments" class="font-bold text-ink text-sm tabular-nums mt-0.5 block">0 · $0.00</span>
           </div>
+          <div id="artsBillSummaryPaidCard" class="p-2.5 rounded-lg bg-muted border border-line hidden">
+            <span class="text-[10px] uppercase font-semibold tracking-wider text-mid block">Abonos</span>
+            <span id="artsBillSummaryPaid" class="font-bold text-ink text-sm tabular-nums mt-0.5 block">−$0.00</span>
+          </div>
           <div class="p-2.5 rounded-lg bg-paper border-2 border-ink">
-            <span class="text-[10px] uppercase font-semibold tracking-wider text-ink block">Total</span>
+            <span id="artsBillSummaryTotalLabel" class="text-[10px] uppercase font-semibold tracking-wider text-ink block">Total</span>
             <span id="artsBillSummaryTotal" class="font-bold text-ink text-sm tabular-nums mt-0.5 block">$0.00</span>
           </div>
         </div>
