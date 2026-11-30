@@ -1454,6 +1454,63 @@
             <div class="kpi-card"><span class="caption">Saldo por pagar</span><span id="collabBalance" class="stat-value tabular-nums">$0.00</span><span id="collabBalanceCop" class="stat-sub tabular-nums">≈ $0 COP</span></div>
           </section>
 
+          <!-- Artes y ajustes: cada pieza diseñada con su valor, para una cuenta de cobro aparte de las horas -->
+          <section class="content-card" id="collabArtsCard">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Artes y ajustes</h3>
+                <p class="card-subtitle">Cada pieza y cada ajuste con su valor. Se cobran en una cuenta de cobro aparte de las horas y no suman al saldo.</p>
+              </div>
+            </div>
+
+            <form id="formArtItem" class="arts-form" autocomplete="off">
+              <input type="hidden" id="artItemId">
+              <div class="arts-type" role="radiogroup" aria-label="Tipo">
+                <label><input type="radio" name="artItemType" value="pieza" checked><span><i class="fa-solid fa-palette"></i> Pieza nueva</span></label>
+                <label><input type="radio" name="artItemType" value="ajuste"><span><i class="fa-solid fa-pen-ruler"></i> Ajuste</span></label>
+              </div>
+              <div class="arts-fields">
+                <div class="arts-field arts-field-wide">
+                  <label for="artItemName" class="block text-xs font-semibold text-ink mb-1.5">Pieza</label>
+                  <input type="text" id="artItemName" maxlength="160" required placeholder="Ej. Post carrusel Black Friday (5 slides)" class="form-input w-full">
+                </div>
+                <div class="arts-field">
+                  <label for="artItemClient" class="block text-xs font-semibold text-ink mb-1.5">Cliente</label>
+                  <input type="text" id="artItemClient" list="clientsDatalist" maxlength="120" placeholder="Ej. Widely Social" class="form-input w-full">
+                </div>
+                <div class="arts-field">
+                  <label for="artItemDate" class="block text-xs font-semibold text-ink mb-1.5">Fecha</label>
+                  <input type="date" id="artItemDate" required class="form-input w-full font-mono text-xs">
+                </div>
+                <div class="arts-field">
+                  <label for="artItemValue" class="block text-xs font-semibold text-ink mb-1.5">Valor (USD)</label>
+                  <input type="number" id="artItemValue" step="0.01" min="0" max="100000" required placeholder="0.00" class="form-input w-full font-mono no-spinners">
+                </div>
+                <div class="arts-field arts-field-wide">
+                  <label for="artItemNotes" class="block text-xs font-semibold text-ink mb-1.5">Detalle <span class="text-mid font-normal">(opcional)</span></label>
+                  <input type="text" id="artItemNotes" maxlength="300" placeholder="Ej. Formato 1080×1350, cambio de copy y color de fondo" class="form-input w-full">
+                </div>
+              </div>
+              <div class="arts-form-actions">
+                <button type="button" id="btnCancelArtItem" class="btn-ds btn-ds-ghost btn-ds-sm hidden">Cancelar edición</button>
+                <button type="submit" id="btnSaveArtItem" class="btn-ds btn-ds-primary btn-ds-sm"><i class="fa-solid fa-plus"></i><span>Agregar</span></button>
+              </div>
+            </form>
+
+            <div class="todo-toolbar">
+              <div class="todo-tabs" data-arts-tabs>
+                <button type="button" class="active" data-arts-filter="porcobrar">Por cobrar</button>
+                <button type="button" data-arts-filter="cobrada">Cobradas</button>
+              </div>
+              <label id="artsSelectAllWrap" class="arts-select-all"><input type="checkbox" id="artsSelectAll"> Seleccionar todo</label>
+            </div>
+            <div id="collabArtsList" class="ds-list"></div>
+            <div id="artsFooter" class="arts-footer">
+              <span id="artsSelectionSummary" class="text-xs text-mid">Nada seleccionado</span>
+              <button type="button" id="btnArtsBill" class="btn-ds btn-ds-primary btn-ds-sm" disabled><i class="fa-solid fa-file-invoice-dollar"></i><span>Cuenta de cobro de artes</span></button>
+            </div>
+          </section>
+
           <!-- Tareas por hacer -->
           <section class="content-card">
             <div class="card-head">
@@ -2903,6 +2960,127 @@
             <div class="text-left w-64 border-t-2 border-line pt-1.5">
               <div id="agencySignName" class="font-bold text-ink text-xs">--</div>
               <div id="agencySignDoc" class="text-[10px] text-mid font-medium">Firma</div>
+            </div>
+            <div class="text-right text-[10px] text-mid">Documento expedido electrónicamente</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           PLANTILLA 4: CUENTA DE COBRO DE ARTES (diseñadora → Lina)
+           Una línea por pieza o ajuste, cada una con su valor
+           ============================================================ -->
+      <div id="docViewArts" class="space-y-4 hidden">
+        <!-- Aviso y acción (no se imprime) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-muted border border-line print:hidden">
+          <span id="artsBillNote" class="text-[11px] text-mid">Después de enviarla, márcala como cobrada para que estas piezas no se vuelvan a cobrar.</span>
+          <button type="button" id="btnArtsMarkBilled" class="btn-ds btn-ds-outline btn-ds-sm"><i class="fa-solid fa-check"></i><span>Marcar como cobradas</span></button>
+        </div>
+
+        <!-- Encabezado -->
+        <div class="flex flex-col sm:flex-row items-start justify-between pb-3.5 border-b-2 border-line gap-2">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-mid block">Documento de Cobro por Diseño Gráfico</span>
+            <h2 class="text-2xl font-bold tracking-tight uppercase text-ink">CUENTA DE COBRO</h2>
+            <div class="text-xs font-semibold tracking-wide text-ink mt-1" id="artsBillConsecutive">No. CA-2026-001</div>
+          </div>
+          <div class="text-left sm:text-right text-xs space-y-1 text-mid">
+            <div><strong class="text-ink font-semibold">Fecha de emisión:</strong> <span id="artsBillDate" class="font-medium text-ink">--</span></div>
+            <div><strong class="text-ink font-semibold">Ciudad:</strong> <span id="artsBillCity" contenteditable="true" title="Clic para editar" class="border-b border-dashed border-faint outline-none px-1 font-medium text-ink"></span></div>
+            <div><strong class="text-ink font-semibold">Período:</strong> <span id="artsBillPeriod" class="font-semibold text-ink">--</span></div>
+          </div>
+        </div>
+
+        <!-- Partes -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-muted border border-line">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-mid block">Señores</span>
+            <div id="artsBillRecipient" contenteditable="true" title="Clic para editar" class="text-sm font-bold text-ink mt-1 border-b border-dashed border-faint outline-none">Lina De La Espriella · Widely Social</div>
+            <div class="text-mid mt-1">Debe a:</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-muted border border-line">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-mid block">Diseñadora / Prestadora del servicio</span>
+            <div id="artsBillWorkerName" class="text-sm font-bold text-ink mt-1">--</div>
+            <div id="artsBillWorkerDoc" contenteditable="true" title="Clic para editar" class="text-ink mt-0.5 border-b border-dashed border-faint outline-none"></div>
+            <div id="artsBillWorkerContact" class="text-mid mt-0.5"></div>
+          </div>
+        </div>
+
+        <div class="text-xs text-ink leading-relaxed">
+          <strong>Por concepto de:</strong> diseño de piezas gráficas y ajustes solicitados durante <span id="artsBillConcept" class="font-semibold">el período</span>, según la relación detallada de cada pieza.
+        </div>
+
+        <!-- Valor total -->
+        <div class="p-3.5 sm:p-4 rounded-xl bg-paper border-2 border-ink text-xs">
+          <div class="flex flex-col sm:flex-row items-baseline justify-between gap-1">
+            <span class="text-xs uppercase font-bold tracking-wider text-ink">Valor total a cobrar:</span>
+            <div class="text-right">
+              <span id="artsBillTotal" class="text-2xl font-bold text-ink tabular-nums">$0.00 USD</span>
+              <span id="artsBillTotalCop" class="block text-xs font-medium text-mid tabular-nums">≈ $0 COP</span>
+            </div>
+          </div>
+          <div class="mt-1.5 pt-1.5 border-t border-line text-xs text-ink">
+            <strong class="font-semibold">SON:</strong> <span id="artsBillWords" class="italic font-medium">Cero dólares con 00/100</span>
+          </div>
+        </div>
+
+        <!-- Detalle por pieza -->
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-ink mb-2">Relación detallada de piezas y ajustes</div>
+          <div class="border border-line rounded-xl overflow-x-auto">
+            <table class="w-full text-left text-xs min-w-[560px]">
+              <thead class="bg-muted text-ink font-semibold">
+                <tr>
+                  <th class="py-2 px-3">#</th>
+                  <th class="py-2 px-3">Fecha</th>
+                  <th class="py-2 px-3">Cliente</th>
+                  <th class="py-2 px-3">Pieza / Ajuste</th>
+                  <th class="py-2 px-3">Tipo</th>
+                  <th class="py-2 px-3 text-right">Valor</th>
+                </tr>
+              </thead>
+              <tbody id="artsBillBody" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Resumen -->
+        <div class="grid grid-cols-3 gap-2.5 text-center text-xs">
+          <div class="p-2.5 rounded-lg bg-muted border border-line">
+            <span class="text-[10px] uppercase font-semibold tracking-wider text-mid block">Piezas nuevas</span>
+            <span id="artsBillPieces" class="font-bold text-ink text-sm tabular-nums mt-0.5 block">0 · $0.00</span>
+          </div>
+          <div class="p-2.5 rounded-lg bg-muted border border-line">
+            <span class="text-[10px] uppercase font-semibold tracking-wider text-mid block">Ajustes</span>
+            <span id="artsBillAdjustments" class="font-bold text-ink text-sm tabular-nums mt-0.5 block">0 · $0.00</span>
+          </div>
+          <div class="p-2.5 rounded-lg bg-paper border-2 border-ink">
+            <span class="text-[10px] uppercase font-semibold tracking-wider text-ink block">Total</span>
+            <span id="artsBillSummaryTotal" class="font-bold text-ink text-sm tabular-nums mt-0.5 block">$0.00</span>
+          </div>
+        </div>
+
+        <!-- Datos bancarios de la diseñadora (editables) -->
+        <div class="p-3.5 sm:p-4 rounded-xl bg-muted border border-line text-xs space-y-2.5" data-doc-section>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-ink border-b border-line pb-1.5">Información para consignación o transferencia</div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div><span class="text-[10px] font-medium text-mid uppercase tracking-wider block">Banco</span><span id="artsBillBank" contenteditable="true" class="font-semibold border-b border-dashed border-faint outline-none px-1 block text-ink mt-0.5"></span></div>
+            <div><span class="text-[10px] font-medium text-mid uppercase tracking-wider block">Tipo de cuenta</span><span id="artsBillAccountType" contenteditable="true" class="font-semibold border-b border-dashed border-faint outline-none px-1 block text-ink mt-0.5"></span></div>
+            <div><span class="text-[10px] font-medium text-mid uppercase tracking-wider block">Número</span><span id="artsBillAccountNumber" data-doc-required contenteditable="true" class="font-semibold border-b border-dashed border-faint outline-none px-1 block text-ink tabular-nums mt-0.5"></span></div>
+            <div><span class="text-[10px] font-medium text-mid uppercase tracking-wider block">Llave (Bre-B)</span><span id="artsBillPaymentKey" data-doc-required contenteditable="true" class="font-semibold border-b border-dashed border-faint outline-none px-1 block text-ink tabular-nums mt-0.5"></span></div>
+          </div>
+        </div>
+
+        <!-- Firma -->
+        <div class="pt-2 text-xs space-y-4">
+          <p class="text-[11px] text-mid italic leading-relaxed">
+            Certifico que las piezas y ajustes relacionados fueron diseñados y entregados a satisfacción.
+          </p>
+          <div class="pt-4 flex justify-between items-end">
+            <div class="text-left w-64 border-t-2 border-line pt-1.5">
+              <div id="artsBillSignName" class="font-bold text-ink text-xs">--</div>
+              <div id="artsBillSignDoc" class="text-[10px] text-mid font-medium"></div>
+              <div class="text-[10px] text-mid font-medium">Firma de la diseñadora</div>
             </div>
             <div class="text-right text-[10px] text-mid">Documento expedido electrónicamente</div>
           </div>

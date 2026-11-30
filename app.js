@@ -178,6 +178,7 @@ let upworkConfigUnsubscribe = null;
 let clientsUnsubscribe = null;
 let usersUnsubscribe = null;
 let todosUnsubscribe = null;
+let artsUnsubscribe = null;
 let adminsConfigUnsubscribe = null;
 
 /* ============================================================================
@@ -193,6 +194,7 @@ let state = {
   tasks: [],        // Colección 'tareas'
   payments: [],     // Colección 'pagos'
   clients: [],      // Colección 'clientes'
+  arts: [],         // Colección 'artes' (piezas y ajustes por diseñadora; solo administradores)
   currentUser: null, // Firebase Auth user
   userProfile: null, // Perfil activo { uid, nombre, email, rol, trabajadorId }
   filterPeriod: "all", // Filtro de liquidación: 'all', 'this_week', 'this_month', 'current_fortnight', 'last_month'
@@ -1399,7 +1401,9 @@ function setupFirestoreListeners(profile) {
     if (usersUnsubscribe) { usersUnsubscribe(); usersUnsubscribe = null; }
     if (adminsConfigUnsubscribe) { adminsConfigUnsubscribe(); adminsConfigUnsubscribe = null; }
     if (todosUnsubscribe) { todosUnsubscribe(); todosUnsubscribe = null; }
+    if (artsUnsubscribe) { artsUnsubscribe(); artsUnsubscribe = null; }
     state.todos = [];
+    state.arts = [];
     state.tasks = [];
     state.payments = [];
     state.users = [];
@@ -1616,6 +1620,20 @@ function setupFirestoreListeners(profile) {
   } else {
     state.todos = [];
     renderTodos();
+  }
+
+  // 9. ARTES Y AJUSTES: cada pieza con su valor para la cuenta de cobro de artes (solo administradoras)
+  if (artsUnsubscribe) { artsUnsubscribe(); artsUnsubscribe = null; }
+  if (isAdmin) {
+    artsUnsubscribe = onSnapshot(collection(db, "artes"), (snapshot) => {
+      state.arts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (currentCollaboratorId) renderArtsSection();
+      if (currentStatementDocType === "arts" && !elements.statementModal?.classList.contains("hidden")) renderArtsBill();
+    }, (error) => {
+      console.warn("[Firestore] Aviso en sincronización de artes:", error.message);
+    });
+  } else {
+    state.arts = [];
   }
 
   // 7. USUARIOS REGISTRADOS: Acceso total para Administradores (Requisito 3)
@@ -7024,6 +7042,7 @@ window.setStatementDocType = function(type) {
 
   currentStatementDocType = type;
   elements.docViewAgency?.classList.add("hidden");
+  document.getElementById("docViewArts")?.classList.add("hidden");
   elements.btnShareWhatsAppStatement?.classList.remove("hidden");
   if (elements.statementTitleBadgeText) elements.statementTitleBadgeText.textContent = "Cuenta de Cobro";
   if (type === "bill") {
@@ -7604,6 +7623,7 @@ window.openAgencyBillModal = function(offset = 0) {
   elements.docViewBill?.classList.add("hidden");
   elements.docViewReceipt?.classList.add("hidden");
   elements.docViewAgency?.classList.remove("hidden");
+  document.getElementById("docViewArts")?.classList.add("hidden");
   if (elements.btnPrintStatementLabel) elements.btnPrintStatementLabel.textContent = "Imprimir / Guardar en PDF";
 
   fillAgencyIssuer();
@@ -7653,6 +7673,421 @@ function prepareDocumentForPrint() {
     const required = [...section.querySelectorAll("[data-doc-required]")];
     const missingRequired = required.length > 0 && required.every(el => isEmptyDocValue(el));
     if (missingRequired || (values.length > 0 && values.every(el => el.closest(".doc-empty")))) section.classList.add("doc-empty");
+  });
+}
+
+/* ============================================================================
+   ARTES Y AJUSTES (colección "artes", solo administradoras)
+   Cada pieza o ajuste que diseña una colaboradora, con su propio valor en USD.
+   Se cobran en una cuenta de cobro aparte de las horas (no suman al saldo).
+   Estados: "porcobrar" → "cobrada" (queda con el número de la cuenta en que salió).
+   ============================================================================ */
+let artsFilter = "porcobrar";
+const artsSelection = new Set();
+let artsBillItemIds = [];
+let artsBillNumber = "";
+let artValueSuggestion = "";
+
+const ART_TYPE_LABELS = { pieza: "Pieza nueva", ajuste: "Ajuste" };
+const byId = (id) => document.getElementById(id);
+const money = (n) => `$${(Number(n) || 0).toFixed(2)}`;
+
+function getWorkerArts(workerId) {
+  return (state.arts || []).filter(a => a.trabajadorId === workerId);
+}
+
+function isArtBilled(art) {
+  return art.estado === "cobrada";
+}
+
+function sortArts(list) {
+  return [...list].sort((a, b) => (b.fecha || "").localeCompare(a.fecha || "") || (a.pieza || "").localeCompare(b.pieza || ""));
+}
+
+// Valor sugerido: la pieza usa la tarifa por arte de la ficha; el ajuste repite el último ajuste registrado
+function suggestArtValue(worker, type) {
+  if (type === "ajuste") {
+    const last = sortArts(getWorkerArts(worker?.id).filter(a => a.tipo === "ajuste"))[0];
+    return last ? Number(last.valor).toFixed(2) : "";
+  }
+  return Number(worker?.tarifaArte) > 0 ? Number(worker.tarifaArte).toFixed(2) : "";
+}
+
+function getArtFormType() {
+  return document.querySelector('input[name="artItemType"]:checked')?.value === "ajuste" ? "ajuste" : "pieza";
+}
+
+function setArtFormType(type) {
+  const radio = document.querySelector(`input[name="artItemType"][value="${type === "ajuste" ? "ajuste" : "pieza"}"]`);
+  if (radio) radio.checked = true;
+}
+
+function resetArtForm(worker) {
+  worker = worker || state.workers.find(w => w.id === currentCollaboratorId);
+  if (!byId("formArtItem")) return;
+  byId("artItemId").value = "";
+  byId("artItemName").value = "";
+  byId("artItemClient").value = "";
+  byId("artItemNotes").value = "";
+  byId("artItemDate").value = getTodayKey();
+  setArtFormType("pieza");
+  artValueSuggestion = suggestArtValue(worker, "pieza");
+  byId("artItemValue").value = artValueSuggestion;
+  byId("btnCancelArtItem").classList.add("hidden");
+  byId("btnSaveArtItem").innerHTML = `<i class="fa-solid fa-plus"></i><span>Agregar</span>`;
+}
+
+function startEditArt(art) {
+  byId("artItemId").value = art.id;
+  byId("artItemName").value = art.pieza || "";
+  byId("artItemClient").value = art.cliente || "";
+  byId("artItemNotes").value = art.detalle || "";
+  byId("artItemDate").value = art.fecha || getTodayKey();
+  byId("artItemValue").value = Number(art.valor || 0).toFixed(2);
+  setArtFormType(art.tipo);
+  artValueSuggestion = "";
+  byId("btnCancelArtItem").classList.remove("hidden");
+  byId("btnSaveArtItem").innerHTML = `<i class="fa-solid fa-floppy-disk"></i><span>Guardar cambios</span>`;
+  byId("formArtItem").scrollIntoView({ behavior: "smooth", block: "center" });
+  byId("artItemName").focus({ preventScroll: true });
+}
+
+function artRowHtml(art) {
+  const billed = isArtBilled(art);
+  const id = escapeHtml(art.id);
+  const meta = [art.cliente, art.fecha ? formatTodoDate(art.fecha) : null, art.detalle].filter(Boolean).map(escapeHtml).join(" · ");
+  const check = billed
+    ? `<span class="todo-check is-done" aria-hidden="true"><i class="fa-solid fa-check"></i></span>`
+    : `<input type="checkbox" class="arts-check" data-art-select="${id}" ${artsSelection.has(art.id) ? "checked" : ""} aria-label="Incluir ${escapeHtml(art.pieza || "pieza")} en la cuenta de cobro">`;
+  const badges = [
+    `<span class="todo-badge arts-type-${art.tipo === "ajuste" ? "ajuste" : "pieza"}">${ART_TYPE_LABELS[art.tipo] || "Pieza nueva"}</span>`,
+    billed && art.cuentaNumero ? `<button type="button" class="todo-badge arts-bill-link" data-art-action="reprint" data-art-bill="${escapeHtml(art.cuentaNumero)}" title="Ver la cuenta de cobro"><i class="fa-solid fa-file-invoice-dollar"></i>&nbsp;${escapeHtml(art.cuentaNumero)}</button>` : ""
+  ].join("");
+  const actions = billed
+    ? `<button type="button" class="btn-ds btn-ds-ghost btn-ds-sm btn-icon-only" data-art-action="unbill" data-art-id="${id}" aria-label="Volver a por cobrar" title="Volver a por cobrar"><i class="fa-solid fa-rotate-left"></i></button>`
+    : `<button type="button" class="btn-ds btn-ds-ghost btn-ds-sm btn-icon-only" data-art-action="edit" data-art-id="${id}" aria-label="Editar"><i class="fa-solid fa-pen"></i></button>
+       <button type="button" class="btn-ds btn-ds-ghost btn-ds-sm btn-icon-only todo-delete" data-art-action="delete" data-art-id="${id}" aria-label="Eliminar"><i class="fa-regular fa-trash-can"></i></button>`;
+  return `
+    <div class="ds-row arts-row">
+      ${check}
+      <div class="ds-grow">
+        <b>${escapeHtml(art.pieza || "Pieza")}</b>
+        ${meta ? `<span>${meta}</span>` : ""}
+        <div class="todo-badges">${badges}</div>
+      </div>
+      <span class="arts-value tabular-nums">${money(art.valor)}</span>
+      <div class="ds-actions">${actions}</div>
+    </div>`;
+}
+
+function renderArtsSection() {
+  const list = byId("collabArtsList");
+  const worker = state.workers.find(w => w.id === currentCollaboratorId);
+  if (!list || !worker) return;
+  const all = getWorkerArts(worker.id);
+  const pending = all.filter(a => !isArtBilled(a));
+  const billed = all.filter(isArtBilled);
+
+  // Quitar de la selección lo que ya no está por cobrar
+  [...artsSelection].forEach(id => { if (!pending.some(a => a.id === id)) artsSelection.delete(id); });
+
+  document.querySelectorAll("[data-arts-filter]").forEach(btn => {
+    const isPending = btn.dataset.artsFilter === "porcobrar";
+    btn.classList.toggle("active", btn.dataset.artsFilter === artsFilter);
+    btn.textContent = `${isPending ? "Por cobrar" : "Cobradas"} (${isPending ? pending.length : billed.length})`;
+  });
+
+  const shown = sortArts(artsFilter === "cobrada" ? billed : pending);
+  list.innerHTML = shown.length
+    ? shown.map(artRowHtml).join("")
+    : `<p class="text-xs text-mid py-3">${artsFilter === "cobrada" ? "Todavía no hay piezas cobradas." : "No hay piezas por cobrar. Agrega la primera arriba."}</p>`;
+
+  const showSelect = artsFilter === "porcobrar" && pending.length > 0;
+  byId("artsSelectAllWrap")?.classList.toggle("hidden", !showSelect);
+  const selectAll = byId("artsSelectAll");
+  if (selectAll) {
+    selectAll.checked = showSelect && artsSelection.size === pending.length;
+    selectAll.indeterminate = artsSelection.size > 0 && artsSelection.size < pending.length;
+  }
+
+  byId("artsFooter")?.classList.toggle("hidden", artsFilter !== "porcobrar" || pending.length === 0);
+  const selected = pending.filter(a => artsSelection.has(a.id));
+  const total = selected.reduce((acc, a) => acc + (Number(a.valor) || 0), 0);
+  const summary = byId("artsSelectionSummary");
+  if (summary) {
+    summary.innerHTML = selected.length
+      ? `${selected.length} seleccionada${selected.length === 1 ? "" : "s"} · <strong class="text-ink tabular-nums">${money(total)}</strong> <span class="tabular-nums">≈ ${formatCop(total * getActiveTrmRate())}</span>`
+      : "Selecciona las piezas que van en la cuenta de cobro";
+  }
+  const billBtn = byId("btnArtsBill");
+  if (billBtn) billBtn.disabled = selected.length === 0;
+}
+
+async function handleSaveArtItem(e) {
+  e.preventDefault();
+  if (!isAdminSession()) return;
+  const worker = state.workers.find(w => w.id === currentCollaboratorId);
+  if (!worker) return;
+  const id = byId("artItemId").value;
+  const pieza = byId("artItemName").value.trim();
+  const valor = parseFloat(byId("artItemValue").value);
+  const fecha = byId("artItemDate").value;
+  if (!pieza) { showToast("Escribe el nombre de la pieza.", "warning"); return; }
+  if (!fecha) { showToast("Elige la fecha de la pieza.", "warning"); return; }
+  if (isNaN(valor) || valor < 0 || valor > 100000) { showToast("Escribe un valor válido en USD.", "warning"); return; }
+
+  const data = {
+    trabajadorId: worker.id,
+    trabajadorNombre: worker.nombre || "",
+    tipo: getArtFormType(),
+    pieza: pieza.slice(0, 160),
+    cliente: byId("artItemClient").value.trim().slice(0, 120),
+    detalle: byId("artItemNotes").value.trim().slice(0, 300),
+    fecha,
+    valor: Number(valor.toFixed(2))
+  };
+
+  try {
+    if (db) {
+      if (id) {
+        await updateDoc(doc(db, "artes", id), { ...data, actualizadoEn: serverTimestamp() });
+      } else {
+        await addDoc(collection(db, "artes"), {
+          ...data,
+          estado: "porcobrar",
+          cuentaNumero: "",
+          creadoPorUid: state.currentUser?.uid || "",
+          creadoEn: serverTimestamp(),
+          actualizadoEn: serverTimestamp()
+        });
+      }
+    } else {
+      // Sin Firebase (modo local): se guarda solo en memoria
+      if (id) Object.assign(state.arts.find(a => a.id === id) || {}, data);
+      else state.arts.push({ id: `local-${Date.now()}`, ...data, estado: "porcobrar", cuentaNumero: "" });
+    }
+    showToast(id ? "Pieza actualizada." : `${ART_TYPE_LABELS[data.tipo]} agregada: ${data.pieza} (${money(data.valor)}).`, "success");
+    resetArtForm(worker);
+    if (!id) {
+      // Para cargar varias piezas seguidas se conservan tipo, fecha y cliente
+      setArtFormType(data.tipo);
+      byId("artItemDate").value = data.fecha;
+      byId("artItemClient").value = data.cliente;
+      artValueSuggestion = data.tipo === "ajuste" ? data.valor.toFixed(2) : suggestArtValue(worker, "pieza");
+      byId("artItemValue").value = artValueSuggestion;
+      byId("artItemName").focus();
+    }
+    renderArtsSection();
+  } catch (err) {
+    console.error("[Artes] Error al guardar:", err);
+    showToast("No se pudo guardar la pieza: " + err.message, "error");
+  }
+}
+
+async function updateArtDocs(ids, changes) {
+  if (db) {
+    await Promise.all(ids.map(id => updateDoc(doc(db, "artes", id), { ...changes, actualizadoEn: serverTimestamp() })));
+  } else {
+    ids.forEach(id => Object.assign(state.arts.find(a => a.id === id) || {}, changes));
+  }
+}
+
+async function handleArtAction(action, art) {
+  if (!isAdminSession()) return;
+  try {
+    if (action === "edit") {
+      startEditArt(art);
+      return;
+    }
+    if (action === "delete") {
+      if (!window.confirm(`¿Eliminar "${art.pieza}" (${money(art.valor)})?`)) return;
+      if (db) await deleteDoc(doc(db, "artes", art.id));
+      else state.arts = state.arts.filter(a => a.id !== art.id);
+      artsSelection.delete(art.id);
+      if (byId("artItemId")?.value === art.id) resetArtForm();
+      showToast("Pieza eliminada.", "info");
+    } else if (action === "unbill") {
+      if (!window.confirm(`¿Volver "${art.pieza}" a por cobrar? Saldrá de la cuenta ${art.cuentaNumero || ""}.`)) return;
+      await updateArtDocs([art.id], { estado: "porcobrar", cuentaNumero: "", cobradaEn: "" });
+      showToast("La pieza volvió a por cobrar.", "info");
+    }
+    renderArtsSection();
+  } catch (err) {
+    console.error("[Artes] Error:", err);
+    showToast("No se pudo completar la acción: " + err.message, "error");
+  }
+}
+
+// Consecutivo por colaboradora: CA-AAAA-INICIALES-001, 002…
+function nextArtsBillNumber(worker) {
+  const initials = (worker.nombre || "D").split(/\s+/).filter(Boolean).slice(0, 3).map(p => p.charAt(0).toUpperCase()).join("") || "D";
+  const prefix = `CA-${new Date().getFullYear()}-${initials}-`;
+  const used = new Set(getWorkerArts(worker.id).map(a => a.cuentaNumero).filter(n => n && n.startsWith(prefix)));
+  let n = used.size + 1;
+  while (used.has(prefix + String(n).padStart(3, "0"))) n++;
+  return prefix + String(n).padStart(3, "0");
+}
+
+function renderArtsBill() {
+  const worker = state.workers.find(w => w.id === currentStatementWorkerId);
+  if (!worker) return;
+  const items = artsBillItemIds.map(id => state.arts.find(a => a.id === id)).filter(Boolean)
+    .sort((a, b) => (a.fecha || "").localeCompare(b.fecha || "") || (a.tipo === "ajuste") - (b.tipo === "ajuste"));
+
+  const set = (id, text) => { const el = byId(id); if (el) el.textContent = text; };
+  set("artsBillConsecutive", `No. ${artsBillNumber}`);
+  set("artsBillDate", formatLongDate(new Date()));
+  const dates = items.map(a => a.fecha).filter(Boolean).sort();
+  const toDate = key => formatLongDate(new Date(key + "T00:00:00"));
+  const sameDay = dates.length > 0 && dates[0] === dates[dates.length - 1];
+  const period = dates.length === 0 ? "--" : sameDay ? toDate(dates[0]) : `del ${toDate(dates[0])} al ${toDate(dates[dates.length - 1])}`;
+  set("artsBillPeriod", period);
+  set("artsBillConcept", dates.length === 0 ? "el período" : sameDay ? `el ${period}` : `el período ${period}`);
+
+  const pieces = items.filter(a => a.tipo !== "ajuste");
+  const adjustments = items.filter(a => a.tipo === "ajuste");
+  const sum = list => list.reduce((acc, a) => acc + (Number(a.valor) || 0), 0);
+  const total = Number(sum(items).toFixed(2));
+
+  byId("artsBillBody").innerHTML = items.length
+    ? items.map((a, i) => `
+      <tr>
+        <td class="py-2 px-3 tabular-nums text-mid">${i + 1}</td>
+        <td class="py-2 px-3 tabular-nums whitespace-nowrap">${escapeHtml(a.fecha || "-")}</td>
+        <td class="py-2 px-3">${escapeHtml(a.cliente || "—")}</td>
+        <td class="py-2 px-3"><strong class="font-semibold">${escapeHtml(a.pieza || "Pieza")}</strong>${a.detalle ? `<span class="block text-[10px] text-mid">${escapeHtml(a.detalle)}</span>` : ""}</td>
+        <td class="py-2 px-3 whitespace-nowrap">${ART_TYPE_LABELS[a.tipo] || "Pieza nueva"}</td>
+        <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap font-semibold">${money(a.valor)}</td>
+      </tr>`).join("") + `
+      <tr class="bg-muted font-semibold">
+        <td class="py-2 px-3" colspan="5">Total · ${pieces.length} pieza${pieces.length === 1 ? "" : "s"} y ${adjustments.length} ajuste${adjustments.length === 1 ? "" : "s"}</td>
+        <td class="py-2 px-3 text-right tabular-nums whitespace-nowrap">${money(total)}</td>
+      </tr>`
+    : `<tr><td colspan="6" class="py-4 text-center text-mid">No hay piezas en esta cuenta de cobro.</td></tr>`;
+
+  set("artsBillTotal", `${money(total)} USD`);
+  set("artsBillTotalCop", `≈ ${formatCop(total * getActiveTrmRate())}`);
+  set("artsBillWords", numeroALetras(total));
+  set("artsBillPieces", `${pieces.length} · ${money(sum(pieces))}`);
+  set("artsBillAdjustments", `${adjustments.length} · ${money(sum(adjustments))}`);
+  set("artsBillSummaryTotal", money(total));
+
+  const allBilled = items.length > 0 && items.every(isArtBilled);
+  const markBtn = byId("btnArtsMarkBilled");
+  if (markBtn) {
+    markBtn.disabled = allBilled || items.length === 0;
+    markBtn.innerHTML = allBilled
+      ? `<i class="fa-solid fa-check"></i><span>Cobrada</span>`
+      : `<i class="fa-solid fa-check"></i><span>Marcar como cobradas</span>`;
+  }
+  set("artsBillNote", allBilled
+    ? `Esta cuenta ya está marcada como cobrada (${items.length} pieza${items.length === 1 ? "" : "s"}).`
+    : "Después de enviarla, márcala como cobrada para que estas piezas no se vuelvan a cobrar.");
+}
+
+function fillArtsBillParties(worker) {
+  const banking = loadWorkerBankingPrefs(worker.id, { withDefaults: false });
+  const set = (id, text) => { const el = byId(id); if (el) el.textContent = text; };
+  set("artsBillCity", banking.city || "");
+  set("artsBillWorkerName", worker.nombre || "");
+  set("artsBillWorkerDoc", banking.idNumber ? `C.C. ${banking.idNumber}` : "");
+  set("artsBillWorkerContact", [worker.email, banking.phone].filter(Boolean).join(" · "));
+  set("artsBillBank", banking.bank || "");
+  set("artsBillAccountType", banking.accountType || "");
+  set("artsBillAccountNumber", banking.accountNumber || "");
+  set("artsBillPaymentKey", worker.llave ? `${worker.tipoLlave ? worker.tipoLlave + ": " : ""}${worker.llave}` : "");
+  set("artsBillSignName", worker.nombre || "");
+  set("artsBillSignDoc", banking.idNumber ? `C.C. ${banking.idNumber}` : "");
+}
+
+function openArtsBillModal(itemIds, billNumber) {
+  if (!isAdminSession()) return;
+  const worker = state.workers.find(w => w.id === currentCollaboratorId);
+  if (!worker || itemIds.length === 0) return;
+  currentStatementWorkerId = worker.id;
+  currentStatementDocType = "arts";
+  artsBillItemIds = itemIds;
+  artsBillNumber = billNumber || nextArtsBillNumber(worker);
+
+  elements.statementDocTypeSelector?.classList.add("hidden");
+  elements.statementWorkerTitleBadge?.classList.remove("hidden");
+  elements.statementWorkerTitleBadge?.classList.add("flex");
+  if (elements.statementTitleBadgeText) elements.statementTitleBadgeText.textContent = "Cuenta de cobro · Artes";
+  elements.btnShareWhatsAppStatement?.classList.add("hidden");
+  elements.docViewBill?.classList.add("hidden");
+  elements.docViewReceipt?.classList.add("hidden");
+  elements.docViewAgency?.classList.add("hidden");
+  byId("docViewArts")?.classList.remove("hidden");
+  if (elements.btnPrintStatementLabel) elements.btnPrintStatementLabel.textContent = "Imprimir / Guardar en PDF";
+
+  fillArtsBillParties(worker);
+  renderArtsBill();
+  elements.statementModal?.classList.remove("hidden");
+  elements.statementModal?.classList.add("flex");
+}
+
+async function markArtsBillAsBilled() {
+  const ids = artsBillItemIds.filter(id => { const a = state.arts.find(x => x.id === id); return a && !isArtBilled(a); });
+  if (ids.length === 0) return;
+  try {
+    await updateArtDocs(ids, { estado: "cobrada", cuentaNumero: artsBillNumber, cobradaEn: getTodayKey() });
+    ids.forEach(id => artsSelection.delete(id));
+    showToast(`Cuenta ${artsBillNumber} marcada como cobrada (${ids.length} pieza${ids.length === 1 ? "" : "s"}).`, "success");
+    renderArtsBill();
+    renderArtsSection();
+  } catch (err) {
+    console.error("[Artes] Error al marcar como cobradas:", err);
+    showToast("No se pudieron marcar como cobradas: " + err.message, "error");
+  }
+}
+
+function setupArtsListeners() {
+  byId("formArtItem")?.addEventListener("submit", handleSaveArtItem);
+  byId("btnCancelArtItem")?.addEventListener("click", () => resetArtForm());
+  document.querySelectorAll('input[name="artItemType"]').forEach(radio => radio.addEventListener("change", () => {
+    const valueInput = byId("artItemValue");
+    const worker = state.workers.find(w => w.id === currentCollaboratorId);
+    // Solo cambia el valor si la administradora no escribió uno propio
+    if (valueInput && (valueInput.value === "" || valueInput.value === artValueSuggestion)) {
+      artValueSuggestion = suggestArtValue(worker, getArtFormType());
+      valueInput.value = artValueSuggestion;
+    }
+  }));
+  byId("artsSelectAll")?.addEventListener("change", (e) => {
+    const pending = getWorkerArts(currentCollaboratorId).filter(a => !isArtBilled(a));
+    artsSelection.clear();
+    if (e.target.checked) pending.forEach(a => artsSelection.add(a.id));
+    renderArtsSection();
+  });
+  byId("btnArtsBill")?.addEventListener("click", () => {
+    const ids = getWorkerArts(currentCollaboratorId).filter(a => !isArtBilled(a) && artsSelection.has(a.id)).map(a => a.id);
+    openArtsBillModal(ids);
+  });
+  byId("btnArtsMarkBilled")?.addEventListener("click", markArtsBillAsBilled);
+  byId("collabArtsCard")?.addEventListener("click", (e) => {
+    const tab = e.target.closest("[data-arts-filter]");
+    if (tab) {
+      artsFilter = tab.dataset.artsFilter;
+      renderArtsSection();
+      return;
+    }
+    const btn = e.target.closest("[data-art-action]");
+    if (!btn) return;
+    if (btn.dataset.artAction === "reprint") {
+      const number = btn.dataset.artBill;
+      const ids = getWorkerArts(currentCollaboratorId).filter(a => a.cuentaNumero === number).map(a => a.id);
+      openArtsBillModal(ids, number);
+      return;
+    }
+    const art = state.arts.find(a => a.id === btn.dataset.artId);
+    if (art) handleArtAction(btn.dataset.artAction, art);
+  });
+  byId("collabArtsList")?.addEventListener("change", (e) => {
+    const box = e.target.closest("[data-art-select]");
+    if (!box) return;
+    if (box.checked) artsSelection.add(box.dataset.artSelect);
+    else artsSelection.delete(box.dataset.artSelect);
+    renderArtsSection();
   });
 }
 
@@ -8190,6 +8625,7 @@ function renderCollaboratorPage() {
 
   renderTodoView("admin", elements.collabTodosList, elements.collabTodosCalendar, todos, "admin");
   renderSummary("admin", worker);
+  renderArtsSection();
 }
 
 window.openCollaboratorPage = function(workerId) {
@@ -8199,7 +8635,10 @@ window.openCollaboratorPage = function(workerId) {
     showToast("Colaborador no encontrado.", "error");
     return;
   }
+  if (currentCollaboratorId !== worker.id) resetArtForm(worker);
   currentCollaboratorId = worker.id;
+  artsFilter = "porcobrar";
+  artsSelection.clear();
   todoFilters.admin = "pendiente";
   todoCalendarOffsets.admin = 0;
   Object.assign(summaryViews.admin, { week: 0, month: 0 });
@@ -8477,7 +8916,9 @@ function setupEventListeners() {
     const workerNameClean = (worker?.nombre || "Colaborador").trim().replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_]/g, "_");
 
     // Cambiar título para el nombre por defecto del archivo PDF
-    if (currentStatementDocType === "agency") {
+    if (currentStatementDocType === "arts") {
+      document.title = `Cuenta_de_Cobro_Artes_${workerNameClean}_${(document.getElementById("artsBillConsecutive")?.textContent || "").replace(/[^A-Za-z0-9-]/g, "")}`;
+    } else if (currentStatementDocType === "agency") {
       document.title = `Cuenta_de_Cobro_Agencia_${(elements.agencyConsecutive?.textContent || "").replace(/[^A-Za-z0-9-]/g, "")}`;
     } else if (currentStatementDocType === "bill") {
       document.title = `Cuenta_de_Cobro_${workerNameClean}`;
@@ -8563,6 +9004,7 @@ function setupEventListeners() {
   document.getElementById("btnCollaboratorBack")?.addEventListener("click", hideProfilePage);
   document.getElementById("btnCollaboratorStatement")?.addEventListener("click", () => currentCollaboratorId && window.openStatementModal(currentCollaboratorId, "bill"));
   elements.btnSaveCollabReminder?.addEventListener("click", saveCollabReminder);
+  setupArtsListeners();
   document.getElementById("btnCollaboratorLogHours")?.addEventListener("click", () => currentCollaboratorId && openManualEntryModal(currentCollaboratorId));
   document.addEventListener("click", (e) => {
     const newBtn = e.target.closest("[data-todo-new]");

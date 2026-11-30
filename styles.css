@@ -3157,3 +3157,34 @@ html.nav-wheel-open { overflow: hidden; }
   .rh-daybar em, .rh-btn, .rh-step, .rh-person { transition: none; }
 }
 }
+
+/* --- Artes y ajustes de la colaboradora (cuenta de cobro de artes) --- */
+.arts-form { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 18px; background: var(--bg-subtle); margin-bottom: 16px; }
+.arts-type { display: inline-flex; gap: 4px; padding: 3px; border-radius: var(--radius-control); background: var(--bg-card); align-self: flex-start; }
+.arts-type label { cursor: pointer; }
+.arts-type input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.arts-type span { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 15px; font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+.arts-type input:checked + span { background: rgb(var(--c-ink)); color: rgb(var(--c-paper)); }
+.arts-type input:focus-visible + span { outline: 2px solid rgb(var(--c-violet)); outline-offset: 2px; }
+.arts-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.arts-field-wide { grid-column: 1 / -1; }
+.arts-form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.arts-select-all { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-secondary); cursor: pointer; margin-bottom: 12px; }
+.arts-select-all input { width: 16px; height: 16px; accent-color: rgb(var(--c-ink)); cursor: pointer; }
+.arts-row { align-items: flex-start; }
+.arts-check { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: rgb(var(--c-ink)); cursor: pointer; }
+.arts-value { font-family: 'Brygada 1918', 'Onest', serif; font-weight: 700; font-size: 16px; color: var(--text-main); white-space: nowrap; padding-top: 1px; }
+.arts-type-ajuste { background: transparent; border: 1px dashed var(--border-soft); }
+.arts-bill-link { border: 0; cursor: pointer; }
+.arts-bill-link:hover { text-decoration: underline; }
+.arts-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-soft); }
+.arts-footer .btn-ds:disabled { opacity: 0.45; cursor: not-allowed; }
+@media (max-width: 767px) {
+  .arts-fields { grid-template-columns: minmax(0, 1fr); }
+  .arts-form-actions .btn-ds { flex: 1; justify-content: center; }
+  .arts-row { flex-wrap: wrap; }
+  .arts-row .ds-grow { flex-basis: calc(100% - 40px); }
+  .arts-row .arts-value { margin-left: 32px; }
+  .arts-row .ds-actions { margin-left: auto; }
+  .arts-footer .btn-ds { width: 100%; justify-content: center; }
+}

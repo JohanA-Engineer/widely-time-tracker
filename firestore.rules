@@ -280,6 +280,26 @@ service cloud.firestore {
       );
     }
 
+    // 9. Artes y ajustes por diseñadora (/artes/{artId}): cada pieza con su valor para la
+    //    cuenta de cobro de artes. Solo las administradoras las ven y las registran.
+    match /artes/{artId} {
+      function isValidArt(d) {
+        return d.keys().hasOnly(['trabajadorId', 'trabajadorNombre', 'tipo', 'pieza', 'cliente', 'detalle', 'fecha', 'valor',
+                                 'estado', 'cuentaNumero', 'cobradaEn', 'creadoPorUid', 'creadoEn', 'actualizadoEn']) &&
+          d.trabajadorId is string &&
+          d.tipo in ['pieza', 'ajuste'] &&
+          d.pieza is string && d.pieza.size() > 0 && d.pieza.size() <= 160 &&
+          d.get('cliente', '') is string && d.get('cliente', '').size() <= 120 &&
+          d.get('detalle', '') is string && d.get('detalle', '').size() <= 300 &&
+          d.fecha is string && d.fecha.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+          d.valor is number && d.valor >= 0 && d.valor <= 100000 &&
+          d.estado in ['porcobrar', 'cobrada'] &&
+          d.get('cuentaNumero', '') is string && d.get('cuentaNumero', '').size() <= 40;
+      }
+      allow read, delete: if isMasterAdmin();
+      allow create, update: if isMasterAdmin() && isValidArt(request.resource.data);
+    }
+
     // 6. Colección de Clientes y Presupuestos (/clientes/{clientId})
     match /clientes/{clientId} {
       // Los colaboradores aprobados la usan para autocompletar el cliente de sus tareas;
