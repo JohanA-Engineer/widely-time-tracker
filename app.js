@@ -181,6 +181,7 @@ let todosUnsubscribe = null;
 let artsUnsubscribe = null;
 let artPaymentsUnsubscribe = null;
 let adminsConfigUnsubscribe = null;
+let invitesUnsubscribe = null;
 
 /* ============================================================================
    2. ESTADO GLOBAL DE LA APLICACIÓN
@@ -191,6 +192,7 @@ window.__tt = { get state() { return state; }, get trm() { return getActiveTrmRa
 let state = {
   workers: [],      // Colección 'trabajadores'
   users: [],        // Colección 'usuarios' (solo administradores)
+  invites: [],      // Colección 'invitaciones' (accesos creados por correo; solo administradores)
   adminEmails: [],  // Lista de correos con rol Administrador
   tasks: [],        // Colección 'tareas'
   payments: [],     // Colección 'pagos'
@@ -894,6 +896,7 @@ function initFirebaseAuth() {
           state.userProfile = fallbackProfile;
         }
 
+        state.userProfile = await applyPendingInvitation(user, state.userProfile);
         localStorage.setItem("widely_cached_user", JSON.stringify(state.userProfile));
         setupFirestoreListeners(state.userProfile);
         applyRoleView();
@@ -1297,7 +1300,10 @@ async function handleGoogleAuth() {
             createdAt: new Date().toISOString()
           };
 
-          if (role === "worker") {
+          const invite = role === "worker" ? await readOwnInvitation(user) : null;
+          if (invite) {
+            profile.trabajadorId = invite.trabajadorId;
+          } else if (role === "worker") {
             try {
               const newWorkerRef = await addDoc(collection(db, "trabajadores"), {
                 nombre: userName,
@@ -1313,6 +1319,7 @@ async function handleGoogleAuth() {
           }
 
           await setDoc(userDocRef, profile);
+          if (invite) await markInvitationAccepted(user, invite);
         }
       } catch (docErr) {
         console.warn("[Auth] Error leyendo/guardando usuario de Google:", docErr);
@@ -1329,6 +1336,7 @@ async function handleGoogleAuth() {
       };
     }
 
+    profile = await applyPendingInvitation(user, profile);
     state.currentUser = user;
     state.userProfile = profile;
     localStorage.setItem("widely_cached_user", JSON.stringify(profile));
@@ -1401,6 +1409,8 @@ function setupFirestoreListeners(profile) {
     if (upworkConfigUnsubscribe) { upworkConfigUnsubscribe(); upworkConfigUnsubscribe = null; }
     if (clientsUnsubscribe) { clientsUnsubscribe(); clientsUnsubscribe = null; }
     if (usersUnsubscribe) { usersUnsubscribe(); usersUnsubscribe = null; }
+    if (invitesUnsubscribe) { invitesUnsubscribe(); invitesUnsubscribe = null; }
+    state.invites = [];
     if (adminsConfigUnsubscribe) { adminsConfigUnsubscribe(); adminsConfigUnsubscribe = null; }
     if (todosUnsubscribe) { todosUnsubscribe(); todosUnsubscribe = null; }
     if (artsUnsubscribe) { artsUnsubscribe(); artsUnsubscribe = null; }
@@ -1671,6 +1681,21 @@ function setupFirestoreListeners(profile) {
     usersUnsubscribe();
     usersUnsubscribe = null;
     state.users = [];
+  }
+
+  // 8. INVITACIONES POR CORREO: solo administradores
+  if (isAdmin && !invitesUnsubscribe) {
+    invitesUnsubscribe = onSnapshot(collection(db, "invitaciones"), (snapshot) => {
+      state.invites = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (a.nombre || "").localeCompare(b.nombre || ""));
+      updateAdminUsersUI();
+    }, (error) => {
+      console.warn("[Firestore] Aviso en sincronización de invitaciones:", error.message);
+    });
+  } else if (!isAdmin && invitesUnsubscribe) {
+    invitesUnsubscribe();
+    invitesUnsubscribe = null;
+    state.invites = [];
   }
 }
 
@@ -2652,10 +2677,253 @@ function switchAdminTab(tab) {
   }
 }
 
+/* ----------------------------------------------------------------------------
+   INVITACIONES POR CORREO
+   La administradora crea la ficha y una invitación en /invitaciones/{correo}.
+   Cuando esa persona entra con Google (correo verificado), su cuenta queda
+   vinculada a esa ficha en lugar de crear una ficha nueva sin tarifa.
+   ---------------------------------------------------------------------------- */
+const APP_PUBLIC_URL = "https://johana-engineer.github.io/widely-time-tracker/";
+
+async function readOwnInvitation(user) {
+  if (!db || !user?.email || !user.emailVerified) return null;
+  try {
+    const snap = await getDoc(doc(db, "invitaciones", user.email.trim().toLowerCase()));
+    if (!snap.exists()) return null;
+    const inv = snap.data();
+    const usable = inv.trabajadorId && (inv.estado === "pendiente" || inv.aceptadaPor === user.uid);
+    return usable ? { id: snap.id, ...inv } : null;
+  } catch (err) {
+    console.warn("[Invitación] No se pudo leer la invitación:", err.message);
+    return null;
+  }
+}
+
+async function markInvitationAccepted(user, invite) {
+  if (!invite || invite.estado !== "pendiente") return;
+  try {
+    await updateDoc(doc(db, "invitaciones", invite.id), {
+      estado: "aceptada",
+      aceptadaPor: user.uid,
+      aceptadaEn: serverTimestamp()
+    });
+  } catch (err) {
+    console.warn("[Invitación] No se pudo marcar como aceptada:", err.message);
+  }
+}
+
+// Vincula la cuenta a la ficha de su invitación si aún no tiene ficha (idempotente)
+async function applyPendingInvitation(user, profile) {
+  if (!db || !user || !profile || profile.rol !== "worker" || profile.trabajadorId) return profile;
+  const invite = await readOwnInvitation(user);
+  if (!invite) return profile;
+  try {
+    await updateDoc(doc(db, "usuarios", user.uid), { trabajadorId: invite.trabajadorId });
+    await markInvitationAccepted(user, invite);
+    showToast(`Tu acceso quedó listo, ${profile.nombre}. Ya puedes registrar tus horas.`, "success");
+    return { ...profile, trabajadorId: invite.trabajadorId };
+  } catch (err) {
+    console.warn("[Invitación] No se pudo vincular la ficha:", err.message);
+    return profile;
+  }
+}
+
+function inviteMessageFor(inv) {
+  const first = String(inv.nombre || "").trim().split(/\s+/)[0] || "";
+  return `Hola${first ? " " + first : ""}:
+
+Te creé un acceso al Time Tracker de Widely Social para que registres tus horas.
+
+1. Abre ${APP_PUBLIC_URL}
+2. Toca "Continuar con Google" y elige la cuenta ${inv.email}
+3. Listo: entrarás directo a tu perfil.
+
+Entra siempre con esa misma cuenta de Google para que quede vinculada a tu ficha.`;
+}
+
+function showInviteResult(inv, lead) {
+  const msg = inviteMessageFor(inv);
+  document.getElementById("formInvite")?.classList.add("hidden");
+  document.getElementById("inviteResult")?.classList.remove("hidden");
+  const leadEl = document.getElementById("inviteResultLead");
+  if (leadEl) leadEl.textContent = lead || `Acceso listo para ${inv.nombre}.`;
+  const sub = document.getElementById("inviteModalSub");
+  if (sub) sub.textContent = inv.email;
+  const ta = document.getElementById("inviteMessage");
+  if (ta) ta.value = msg;
+  const gmail = document.getElementById("inviteGmailLink");
+  if (gmail) {
+    gmail.href = "https://mail.google.com/mail/?view=cm&fs=1" +
+      "&to=" + encodeURIComponent(inv.email) +
+      "&su=" + encodeURIComponent("Tu acceso al Time Tracker de Widely Social") +
+      "&body=" + encodeURIComponent(msg);
+  }
+  const modal = document.getElementById("inviteModal");
+  modal?.classList.remove("hidden");
+  modal?.classList.add("flex");
+  setTimeout(() => document.getElementById("btnCopyInvite")?.focus(), 50);
+}
+
+function openInviteModal() {
+  if (!isUserAdmin(state.userProfile)) {
+    showToast("Solo las administradoras pueden invitar personas.", "warning");
+    return;
+  }
+  const form = document.getElementById("formInvite");
+  form?.reset();
+  form?.classList.remove("hidden");
+  document.getElementById("inviteResult")?.classList.add("hidden");
+  const sub = document.getElementById("inviteModalSub");
+  if (sub) sub.textContent = "Crea su ficha y su acceso; entra con Google usando ese correo.";
+  const modal = document.getElementById("inviteModal");
+  modal?.classList.remove("hidden");
+  modal?.classList.add("flex");
+  setTimeout(() => document.getElementById("inviteName")?.focus(), 50);
+}
+
+function closeInviteModal() {
+  const modal = document.getElementById("inviteModal");
+  modal?.classList.add("hidden");
+  modal?.classList.remove("flex");
+}
+
+async function handleCreateInvite(e) {
+  e.preventDefault();
+  if (!isUserAdmin(state.userProfile)) return;
+  const name = document.getElementById("inviteName").value.trim();
+  const email = document.getElementById("inviteEmail").value.trim().toLowerCase();
+  const rateRaw = document.getElementById("inviteRate").value.trim();
+  const artRaw = document.getElementById("inviteArtRate").value.trim();
+  const rate = rateRaw === "" ? 0 : parseFloat(rateRaw);
+  const artRate = artRaw === "" ? 0 : parseFloat(artRaw);
+
+  if (!name) { showToast("Escribe el nombre de la persona.", "warning"); return; }
+  if (!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(email)) { showToast("Ese correo no parece válido.", "warning"); return; }
+  if (isNaN(rate) || rate < 0 || isNaN(artRate) || artRate < 0) {
+    showToast("Las tarifas deben ser números iguales o mayores a 0.", "warning");
+    return;
+  }
+  if (state.users.some(u => String(u.email || "").trim().toLowerCase() === email)) {
+    showToast("Ese correo ya tiene cuenta. Búscalo en Cuentas de Usuario.", "warning");
+    return;
+  }
+  const pending = state.invites.find(i => i.id === email && i.estado === "pendiente");
+  if (pending) { showInviteResult(pending, `${pending.nombre} ya tenía una invitación pendiente.`); return; }
+  if (!db) { showToast("No hay conexión con Firebase. Inténtalo de nuevo.", "error"); return; }
+
+  const btn = document.getElementById("btnConfirmInvite");
+  if (btn) btn.disabled = true;
+  // Si ya existe una ficha de solo datos con ese correo, se reutiliza en lugar de duplicarla
+  const linkedIds = new Set(state.users.map(u => u.trabajadorId).filter(Boolean));
+  const existingWorker = state.workers.find(w =>
+    String(w.email || "").trim().toLowerCase() === email && !w.ownerUid && !linkedIds.has(w.id));
+  let createdWorkerRef = null;
+  try {
+    let workerId;
+    if (existingWorker) {
+      workerId = existingWorker.id;
+      const patch = {};
+      if (rate > 0) patch.tarifaHora = Number(rate.toFixed(2));
+      if (artRate > 0) patch.tarifaArte = Number(artRate.toFixed(2));
+      if (Object.keys(patch).length) await updateDoc(doc(db, "trabajadores", workerId), patch);
+    } else {
+      createdWorkerRef = await addDoc(collection(db, "trabajadores"), {
+        nombre: name,
+        email,
+        telefono: null,
+        tarifaHora: Number(rate.toFixed(2)),
+        tarifaArte: Number(artRate.toFixed(2)),
+        activo: true,
+        createdAt: serverTimestamp()
+      });
+      workerId = createdWorkerRef.id;
+    }
+    const invite = {
+      email,
+      nombre: existingWorker ? existingWorker.nombre : name,
+      trabajadorId: workerId,
+      estado: "pendiente",
+      creadaPor: state.currentUser?.uid || null,
+      creadaEn: serverTimestamp()
+    };
+    await setDoc(doc(db, "invitaciones", email), invite);
+    showInviteResult({ id: email, ...invite },
+      existingWorker ? `Acceso listo para ${invite.nombre} (usa su ficha existente).` : `Acceso listo para ${name}.`);
+  } catch (err) {
+    console.error("[Invitación] Error al crear:", err);
+    if (createdWorkerRef) { try { await deleteDoc(createdWorkerRef); } catch (_) { /* sin efecto */ } }
+    showToast(err.code === "permission-denied"
+      ? "Firebase no dejó guardar la invitación. Publica las reglas nuevas de firestore.rules en Firebase Console."
+      : `No se pudo crear la invitación: ${err.message}`, "error");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function copyInviteMessage() {
+  const ta = document.getElementById("inviteMessage");
+  if (!ta) return;
+  const done = () => showToast("Mensaje copiado. Pégalo en WhatsApp o en un correo.", "success");
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(ta.value).then(done).catch(() => { ta.select(); document.execCommand("copy"); done(); });
+  } else {
+    ta.select(); document.execCommand("copy"); done();
+  }
+}
+
+window.showInviteMessage = function(id) {
+  const inv = state.invites.find(i => i.id === id);
+  if (inv) showInviteResult(inv, `Invitación de ${inv.nombre}.`);
+};
+
+window.cancelInvite = async function(id) {
+  const inv = state.invites.find(i => i.id === id);
+  if (!inv || !db) return;
+  if (!window.confirm(`¿Cancelar la invitación de ${inv.nombre}? Su ficha se queda como perfil de solo datos.`)) return;
+  try {
+    await deleteDoc(doc(db, "invitaciones", id));
+    showToast(`Invitación de ${inv.nombre} cancelada.`, "success");
+  } catch (err) {
+    showToast(`No se pudo cancelar: ${err.message}`, "error");
+  }
+};
+
+function renderPendingInvites() {
+  const box = document.getElementById("pendingInvitesBox");
+  const list = document.getElementById("pendingInvitesList");
+  if (!box || !list) return;
+  const pending = (state.invites || []).filter(i => i.estado === "pendiente");
+  box.classList.toggle("hidden", pending.length === 0);
+  list.innerHTML = pending.map(i => {
+    const initials = String(i.nombre || i.email || "?").trim().split(/\s+/).map(p => p[0]).join("").slice(0, 2).toUpperCase();
+    return `
+      <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-dashed border-line text-xs">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-ink/10 text-ink flex items-center justify-center font-bold text-xs shrink-0">${escapeHtml(initials)}</div>
+          <div class="min-w-0">
+            <div class="font-semibold text-ink truncate">${escapeHtml(i.nombre || "")}</div>
+            <div class="text-[11px] text-mid truncate">${escapeHtml(i.email)} · Aún no ha entrado</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="window.showInviteMessage(${jsArg(i.id)})"
+            class="px-2.5 py-1 text-[11px] rounded-lg font-semibold bg-primary hover:bg-primary/90 text-on-primary cursor-pointer flex items-center gap-1">
+            <i class="fa-solid fa-envelope-open-text text-[10px]" aria-hidden="true"></i><span>Mensaje</span>
+          </button>
+          <button type="button" onclick="window.cancelInvite(${jsArg(i.id)})" title="Cancelar invitación" aria-label="Cancelar invitación de ${escapeHtml(i.nombre || i.email)}"
+            class="px-2 py-1 text-[11px] rounded-lg border border-line bg-white dark:bg-muted text-mid hover:bg-muted cursor-pointer">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
 /**
  * Renderizar lista de usuarios registrados en el panel de administración (Requisito 3)
  */
 function updateAdminUsersUI() {
+  renderPendingInvites();
   if (!elements.registeredUsersList) return;
   if (elements.usersCountBadge) {
     elements.usersCountBadge.textContent = state.users.length;
@@ -9507,6 +9775,17 @@ function setupEventListeners() {
   elements.formAdminEditUser?.addEventListener("submit", handleSaveAdminEditUser);
   elements.adminEditUserModal?.addEventListener("click", (e) => {
     if (e.target === elements.adminEditUserModal) closeAdminEditUserModal();
+  });
+
+  // Invitar por correo (Admin)
+  document.getElementById("btnOpenInviteModal")?.addEventListener("click", openInviteModal);
+  document.getElementById("btnCloseInviteModal")?.addEventListener("click", closeInviteModal);
+  document.getElementById("btnCancelInvite")?.addEventListener("click", closeInviteModal);
+  document.getElementById("btnDoneInvite")?.addEventListener("click", closeInviteModal);
+  document.getElementById("btnCopyInvite")?.addEventListener("click", copyInviteMessage);
+  document.getElementById("formInvite")?.addEventListener("submit", handleCreateInvite);
+  document.getElementById("inviteModal")?.addEventListener("click", (e) => {
+    if (e.target.id === "inviteModal") closeInviteModal();
   });
 
   // Añadir Administrador (Admin)

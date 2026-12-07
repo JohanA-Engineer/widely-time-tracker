@@ -849,7 +849,11 @@
     if (grid.offsetParent === null) return;
     const keys = new Set(weekKeys());
     const workers = state.workers || [];
-    const sig = JSON.stringify(workers.map((w) => [w.id, w.nombre, w.email, w.tarifaHora, w.tarifaArte, w.ownerUid, w.metaSemanal, (state.tasks || []).filter((t) => t.trabajadorId === w.id && keys.has(t.fecha)).length]));
+    // Con cuenta: ficha propia o vinculada a un usuario; Invitada: tiene invitación por correo sin aceptar
+    const linked = new Set((state.users || []).map((u) => u.trabajadorId).filter(Boolean));
+    const invited = new Set((state.invites || []).filter((i) => i.estado === "pendiente").map((i) => i.trabajadorId));
+    const statusOf = (w) => (w.ownerUid || linked.has(w.id)) ? "cuenta" : invited.has(w.id) ? "invitada" : "datos";
+    const sig = JSON.stringify(workers.map((w) => [w.id, w.nombre, w.email, w.tarifaHora, w.tarifaArte, statusOf(w), w.metaSemanal, (state.tasks || []).filter((t) => t.trabajadorId === w.id && keys.has(t.fecha)).length]));
     if (grid.dataset.sig === sig) return;
     grid.dataset.sig = sig;
     grid.replaceChildren();
@@ -863,7 +867,9 @@
       const top = h("div", "pc-top");
       const nm = h("div", "board-name");
       nm.append(h("b", null, w.nombre), h("small", null, w.email || "Sin correo"));
-      top.append(personBadge(w.nombre), nm, h("span", "pc-status" + (w.ownerUid ? " has-account" : ""), w.ownerUid ? "Con cuenta" : "Solo datos"));
+      const st = statusOf(w);
+      top.append(personBadge(w.nombre), nm, h("span", "pc-status" + (st === "cuenta" ? " has-account" : st === "invitada" ? " is-invited" : ""),
+        st === "cuenta" ? "Con cuenta" : st === "invitada" ? "Invitada" : "Solo datos"));
       const mid = h("div", "lane-week");
       mid.append(miniRing(hours, goal, [...by.entries()].map(([n, v]) => ({ value: v, color: clientColor(n) })), "#12122A"));
       const sw = h("div");

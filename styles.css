@@ -2859,6 +2859,9 @@ html.role-admin[data-aview="nomina"] #adminPortalView > .hero-grid > .stat-grid 
 .pc-status { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1.5px dashed rgb(var(--c-faint)); color: rgb(var(--c-mid)); white-space: nowrap; }
 .pc-status.has-account { border-style: solid; border-color: #0B8A7C; color: #0B5C53; background: #D7F5EE; }
 .dark .pc-status.has-account { background: rgb(18 181 166 / 0.16); color: #7FE6DA; border-color: #12B5A6; }
+/* Invitación por correo enviada y aún no aceptada: pendiente = amarillo + borde punteado */
+.pc-status.is-invited { border-color: #C99A1A; color: #6B4E00; background: #FFF3CC; }
+.dark .pc-status.is-invited { background: rgb(255 200 58 / 0.14); color: #FFD970; border-color: #FFC83A; }
 .pc-acts { display: flex; gap: 6px; justify-content: space-between; }
 #paymentAmount { font-family: 'Brygada 1918', 'Onest', sans-serif; font-size: 24px !important; font-weight: 700; letter-spacing: -0.03em; height: 58px; background: rgb(var(--c-sun) / 0.35); border-radius: 14px; }
 #adminPaymentCard #btnSavePayment { min-height: 52px; font-size: 15px; }

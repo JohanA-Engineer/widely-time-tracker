@@ -46,6 +46,16 @@ service cloud.firestore {
       );
     }
 
+    // La administradora invitó por correo a esta cuenta para esa ficha: solo con correo verificado
+    // (Google siempre lo verifica) y mientras la invitación siga pendiente o la haya aceptado esta misma cuenta
+    function invitedToWorker(workerId) {
+      let invPath = /databases/$(database)/documents/invitaciones/$(request.auth.token.get('email', '').lower());
+      return workerId != null && hasVerifiedEmail() && exists(invPath) &&
+        get(invPath).data.get('trabajadorId', null) == workerId &&
+        (get(invPath).data.get('estado', '') == "pendiente" ||
+         get(invPath).data.get('aceptadaPor', null) == request.auth.uid);
+    }
+
     // El campo email del perfil solo puede ser el correo real de la cuenta (o no cambiar)
     function keepsOwnEmail() {
       return !('email' in request.resource.data) ||
@@ -114,7 +124,8 @@ service cloud.firestore {
         isMasterAdmin() || (
           request.resource.data.get('rol', 'worker') == "worker" &&
           keepsOwnEmail() &&
-          ownsWorkerOrNone(request.resource.data.get('trabajadorId', null))
+          (ownsWorkerOrNone(request.resource.data.get('trabajadorId', null)) ||
+           invitedToWorker(request.resource.data.get('trabajadorId', null)))
         )
       );
 
@@ -126,11 +137,34 @@ service cloud.firestore {
          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['rol']) &&
          keepsOwnEmail() &&
          (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['trabajadorId']) ||
-          ownsWorkerOrNone(request.resource.data.get('trabajadorId', null))))
+          ownsWorkerOrNone(request.resource.data.get('trabajadorId', null)) ||
+          invitedToWorker(request.resource.data.get('trabajadorId', null))))
       );
 
       // Solo Lina puede eliminar cuentas de usuario
       allow delete: if isMasterAdmin();
+    }
+
+    // 1b. Invitaciones por correo (/invitaciones/{correo en minúsculas})
+    match /invitaciones/{email} {
+      // Administradores ven todas; cada persona solo la suya, con su correo verificado
+      allow read: if isMasterAdmin() || (
+        isAuthenticated() && hasVerifiedEmail() && email == request.auth.token.email.lower()
+      );
+
+      // Solo administradores crean o cancelan invitaciones
+      allow create: if isMasterAdmin() && email == email.lower() &&
+        request.resource.data.get('email', '') == email;
+      allow delete: if isMasterAdmin();
+
+      // La persona invitada solo puede marcarla como aceptada por ella misma
+      allow update: if isMasterAdmin() || (
+        isAuthenticated() && hasVerifiedEmail() && email == request.auth.token.email.lower() &&
+        resource.data.get('estado', '') == "pendiente" &&
+        request.resource.data.estado == "aceptada" &&
+        request.resource.data.aceptadaPor == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'aceptadaPor', 'aceptadaEn'])
+      );
     }
 
     // 2. Colección de Trabajadores (/trabajadores/{workerId})
