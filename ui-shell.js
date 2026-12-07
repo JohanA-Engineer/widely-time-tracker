@@ -1,6 +1,6 @@
 /* ==============================================================================
-   Time Tracker — "La rueda del día" (capa de interfaz)
-   - Dibuja la rueda del día (un arco por actividad registrada hoy, en orden),
+   Time Tracker — "Tablero de salidas" (capa de interfaz)
+   - Dibuja el tablero de hoy (una fila por actividad registrada hoy, en orden),
      la rueda del equipo en el Centro de mando y las barras de la semana.
    - Organiza el portal del colaborador en dos vistas: "Hoy" y "Actividad".
    Lee el estado de app.js por window.__tt (solo lectura). No escribe datos ni
@@ -137,43 +137,83 @@
     return $("timerWorkerSelect")?.value || null;
   }
 
-  // --- Rueda del día: un arco por actividad de hoy, en el orden en que se registró ---
+  // --- Tablero de hoy: una fila por actividad registrada hoy, en orden de hora ---
+  const STATUS = { aprobada: ["Aprobada", "is-ok"], pendiente: ["Por aprobar", "is-pend"], rechazada: ["Rechazada", "is-no"] };
+  function timeOf(t) {
+    const ms = createdMs(t);
+    if (!ms) return "—";
+    const d = new Date(ms);
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  }
+  function boardRow(cells, cls) {
+    const row = document.createElement("div");
+    row.className = "tday-row" + (cls ? " " + cls : "");
+    cells.forEach(([tag, c, text]) => {
+      const n = document.createElement(tag);
+      if (c) n.className = c;
+      if (text != null) n.textContent = text;
+      row.appendChild(n);
+    });
+    return row;
+  }
+
   function renderDayWheel(state) {
-    const host = $("dayWheel");
-    if (!host || host.offsetParent === null) return;
+    const host = $("dayWheelLegend");
+    // el tablero vacío está oculto; la visibilidad se mide en la tarjeta
+    const card = $("timerMainCard");
+    if (!host || !card || card.offsetParent === null) return;
     const wid = currentWorkerId(state);
     const today = dateKey(new Date());
     const tasks = (state.tasks || [])
       .map((t, i) => ({ t, i }))
-      .filter(({ t }) => t.fecha === today && !isRejected(t) && (!wid || t.trabajadorId === wid))
+      .filter(({ t }) => t.fecha === today && (!wid || t.trabajadorId === wid))
       .sort((a, b) => (createdMs(a.t) - createdMs(b.t)) || (b.i - a.i))
       .map(({ t }) => t);
-    const segments = tasks.map((t) => ({
-      value: hoursOf(t),
-      color: colorFor(clientOf(t)),
-      title: `${clientOf(t)} · ${t.descripcion || "Actividad"} · ${fmtH(hoursOf(t))}`,
-    }));
     const running = !!$("timerDisplay")?.classList.contains("timer-active");
     const liveHours = Math.max(0, Number(state.timer?.elapsedSeconds) || 0) / 3600;
     // Solo hay sesión en curso o en pausa si el cronómetro está corriendo o se puede reiniciar
     const hasSession = running || ($("btnReset") && !$("btnReset").disabled);
     const showLive = liveHours > 0 && hasSession;
-    if (showLive) segments.push({ value: liveHours, color: LIVE, faded: !running, title: running ? "En curso" : "En pausa" });
-    const registered = tasks.reduce((a, t) => a + hoursOf(t), 0);
+    const registered = tasks.filter((t) => !isRejected(t)).reduce((a, t) => a + hoursOf(t), 0);
     const total = registered + (showLive ? liveHours : 0);
-    const capacity = Math.max(8, Math.ceil(total / 2) * 2);
-    drawRing(host, segments, capacity, {
-      hourLabels: true,
-      liveDot: running && showLive,
-      label: `Hoy: ${fmtH(total)} de una jornada de ${capacity} h`,
+    const sig = JSON.stringify([wid, tasks.map((t) => [t.id, t.estado, t.horas, t.cliente, t.descripcion]), showLive, running, Math.round(liveHours * 60)]);
+    if (host.dataset.sig === sig) return;
+    host.dataset.sig = sig;
+    host.replaceChildren();
+    host.setAttribute("aria-label", `Hoy: ${fmtH(total)}`);
+    host.appendChild(boardRow([["b", "tday-title", wid ? "Hoy" : "Equipo hoy"], ["span", "tday-cap", fmtH(total)]], "tday-head"));
+    if (!tasks.length && !showLive) {
+      host.appendChild(boardRow([["span", "tday-empty", "Todavía no hay horas hoy. Inicia el cronómetro o registra horas."]], "is-empty"));
+      return;
+    }
+    tasks.forEach((t) => {
+      const st = isRejected(t) ? STATUS.rechazada : (STATUS[t.estado] || STATUS.aprobada);
+      const what = document.createElement("div");
+      what.className = "tday-what";
+      const b = document.createElement("b");
+      b.textContent = clientOf(t);
+      const sm = document.createElement("small");
+      sm.textContent = t.descripcion || "Actividad";
+      what.append(b, sm);
+      const row = boardRow([["span", "tday-time", timeOf(t)]], st[1] === "is-pend" ? "is-changed" : "");
+      row.appendChild(what);
+      row.appendChild(Object.assign(document.createElement("span"), { className: "tday-dur", textContent: fmtH(hoursOf(t)) }));
+      row.appendChild(Object.assign(document.createElement("span"), { className: "tday-flag " + st[1], textContent: st[0] }));
+      host.appendChild(row);
     });
-    const legend = $("dayWheelLegend");
-    if (legend) {
-      const byClient = new Map();
-      tasks.forEach((t) => byClient.set(clientOf(t), (byClient.get(clientOf(t)) || 0) + hoursOf(t)));
-      const rows = [...byClient.entries()].map(([name, value]) => ({ name, value, color: colorFor(name) })).sort((a, b) => b.value - a.value);
-      if (showLive) rows.push({ name: running ? "En curso" : "En pausa", value: liveHours, color: LIVE, faded: !running });
-      legendRows(legend, `${wid ? "Hoy" : "Equipo hoy"} · ${fmtH(total)}`, rows);
+    if (showLive) {
+      const what = document.createElement("div");
+      what.className = "tday-what";
+      const b = document.createElement("b");
+      b.textContent = ($("timerClientProject")?.value || "").trim() || "Sin cliente";
+      const sm = document.createElement("small");
+      sm.textContent = ($("timerTaskDescription")?.value || "").trim() || "Cronómetro";
+      what.append(b, sm);
+      const row = boardRow([["span", "tday-time", "Ahora"]], "is-live");
+      row.appendChild(what);
+      row.appendChild(Object.assign(document.createElement("span"), { className: "tday-dur", textContent: fmtH(liveHours) }));
+      row.appendChild(Object.assign(document.createElement("span"), { className: "tday-flag is-live", textContent: running ? "En curso" : "En pausa" }));
+      host.appendChild(row);
     }
   }
 
@@ -206,7 +246,7 @@
       [...m.entries()].forEach(([name, h]) => {
         const em = document.createElement("em");
         em.style.height = `${(h / (totals[i] || 1)) * 100}%`;
-        em.style.background = colorFor(name);
+        em.title = `${name} · ${fmtH(h)}`;
         stack.appendChild(em);
       });
       const lbl = document.createElement("small");

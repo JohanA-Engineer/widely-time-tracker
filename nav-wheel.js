@@ -1,7 +1,8 @@
 /* ==============================================================================
-   Time Tracker — La rueda de navegación (reemplaza la barra lateral)
-   "Más" en la barra inferior (o Ctrl/⌘ + K) abre los destinos en círculo
-   alrededor del avatar, con un buscador "Ir a…". Cada destino hace clic en el
+   Time Tracker — Navegación "Tablero de salidas" (reemplaza la barra lateral)
+   - Barra superior: enlaces de sección en texto y un botón "Ir a…".
+   - "Ir a…" en la barra inferior (o Ctrl/⌘ + K) abre la paleta: un buscador y
+     la lista de destinos, con perfil, tema y cerrar sesión. Cada destino hace clic en el
    enlace original del menú (que sigue en la página, oculto), así la navegación,
    las vistas, el tema, el perfil y cerrar sesión funcionan exactamente igual.
    ============================================================================== */
@@ -52,7 +53,7 @@
       '<div class="nw-scrim" data-close></div>' +
       '<div class="nw-panel">' +
       '<label class="nw-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>' +
-      '<input id="navWheelSearch" type="search" placeholder="Ir a…" autocomplete="off" aria-label="Buscar destino"><kbd>Esc</kbd></label>' +
+      '<input id="navWheelSearch" type="search" placeholder="Ir a una vista…" autocomplete="off" aria-label="Buscar destino"><kbd>Esc</kbd></label>' +
       '<div class="nw-wheel" id="navWheelRing">' +
       '<button type="button" class="nw-center" id="navWheelCenter" aria-label="Abrir mi perfil">' +
       '<span class="nw-avatar" id="navWheelAvatar"></span><b id="navWheelName"></b><small id="navWheelRole"></small></button>' +
@@ -85,6 +86,60 @@
     overlay.addEventListener("keydown", onKey);
   }
 
+  // ---------------------------------------------------------------- barra superior
+  const SHORT = { dashboard: "Inicio", tracker: "Tracker", registro: "Registrar horas", tasks: "Actividad", reports: "Reportes", myprofile: "Mi perfil", team: "Equipo", clients: "Clientes", upwork: "Presupuesto", payments: "Registrar pago" };
+  const WORKER_TOP = ["tracker", "registro", "tasks", "billing", "reports"];
+  const ADMIN_TOP = ["registro", "payments"];
+  const isAdminRole = () => document.documentElement.classList.contains("role-admin");
+  const header = () => document.querySelector("#appSidebar + div > header");
+  const labelOf = (d) => d.nav === "billing" ? (isAdminRole() ? "Nómina" : "Cobro") : (SHORT[d.nav] || d.label);
+
+  function mountTopbar() {
+    const hd = header();
+    if (!hd) return;
+    if (!$("tbCmd")) {
+      const cmd = h("button", "tb-cmd");
+      cmd.type = "button";
+      cmd.id = "tbCmd";
+      cmd.setAttribute("aria-label", "Ir a una vista (Ctrl K)");
+      cmd.innerHTML = '<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Ir a…</span><kbd>Ctrl K</kbd>';
+      cmd.addEventListener("click", open);
+      hd.firstElementChild?.insertAdjacentElement("afterend", cmd);
+    }
+    let nav = $("tbLinks");
+    if (!nav) {
+      nav = h("nav", "tb-links");
+      nav.id = "tbLinks";
+      nav.setAttribute("aria-label", "Secciones");
+      hd.appendChild(nav);
+    }
+    const role = isAdminRole() ? "admin" : "worker";
+    const tabs = $("adminViewTabs");
+    if (role === "admin" && tabs && tabs.parentElement !== nav) {
+      nav.prepend(tabs);
+      nav.dataset.sig = "";
+    }
+    const items = destinations().filter((d) => (role === "admin" ? ADMIN_TOP : WORKER_TOP).includes(d.nav));
+    const sig = role + items.map((d) => d.nav).join(",");
+    if (nav.dataset.sig !== sig) {
+      nav.dataset.sig = sig;
+      nav.querySelectorAll(".tb-link").forEach((n) => n.remove());
+      items.forEach((d) => {
+        const a = h("button", "tb-link", labelOf(d));
+        a.type = "button";
+        a.dataset.navTarget = d.nav;
+        a.addEventListener("click", () => d.link.click());
+        nav.appendChild(a);
+      });
+    }
+    nav.querySelectorAll(".tb-link").forEach((a) => {
+      const link = document.querySelector(`#appSidebar .sidebar-nav-link[data-nav="${a.dataset.navTarget}"]`);
+      const on = !!link?.classList.contains("active");
+      a.classList.toggle("active", on);
+      a.setAttribute("aria-current", on ? "page" : "false");
+    });
+  }
+
   function syncFoot() {
     const dark = document.documentElement.classList.contains("dark");
     const t = $("navWheelTheme");
@@ -106,7 +161,7 @@
       const icon = h("i", d.icon);
       icon.setAttribute("aria-hidden", "true");
       ic.appendChild(icon);
-      b.append(ic, h("span", "nw-label", d.label));
+      b.append(ic, h("span", "nw-label", labelOf(d)));
       b.addEventListener("click", () => go(() => d.link.click()));
       ring.appendChild(b);
     });
@@ -165,7 +220,7 @@
     }
   }
 
-  // "Más" y el botón de menú abren la rueda en lugar de la barra lateral.
+  // "Ir a…" (antes "Más") y el botón de menú abren la paleta en lugar de la barra lateral.
   document.addEventListener("click", (e) => {
     const trigger = e.target.closest('#mobileTabbar [data-tab-click="btnToggleMobileSidebar"], #btnToggleMobileSidebar');
     if (!trigger) return;
@@ -182,4 +237,11 @@
   });
 
   window.addEventListener("themeChanged", syncFoot);
+
+  function startTopbar() {
+    mountTopbar();
+    setInterval(mountTopbar, 800);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startTopbar);
+  else startTopbar();
 })();

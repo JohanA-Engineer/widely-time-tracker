@@ -29,8 +29,8 @@ module.exports = {
         'on-primary': token('on-primary'),
       },
       fontFamily: {
-        sans: ['"Onest"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-        mono: ['"Onest"', 'ui-sans-serif', 'sans-serif'],
+        sans: ['"Archivo"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        mono: ['"Archivo"', 'ui-sans-serif', 'sans-serif'],
       },
       borderRadius: {
         md: '10px',

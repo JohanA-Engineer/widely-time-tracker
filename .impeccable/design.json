@@ -1,976 +1,679 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-12T05:47:09.508Z",
+  "generatedAt": "2026-12-07T20:13:27.000Z",
   "title": "Design System: Time Tracker",
   "extensions": {
     "colorMeta": {
-      "lavanda": {
+      "suelo": {
         "role": "neutral",
-        "displayName": "Lavanda frío",
-        "canonical": "#ECEEF6",
-        "oklch": "oklch(95.0% 0.011 274.9)",
+        "displayName": "Suelo",
+        "canonical": "#EDEFF1",
+        "oklch": "oklch(95.1% 0.003 247.9)",
         "tonalRamp": [
-          "#0A0B0E",
-          "#232428",
-          "#3E3F45",
-          "#5C5D64",
-          "#7E8087",
-          "#A2A4AB",
-          "#C8CAD1",
-          "#EDEEF4"
+          "#0B0B0C",
+          "#252728",
+          "#444547",
+          "#646668",
+          "#88898B",
+          "#ADAEAF",
+          "#D0D1D2",
+          "#EEEEEF"
         ],
         "purpose": "Fondo de la app (--c-canvas)."
       },
-      "tile": {
+      "papel": {
         "role": "neutral",
-        "displayName": "Tile blanco",
+        "displayName": "Papel",
         "canonical": "#FFFFFF",
         "oklch": "oklch(100.0% 0.000 89.9)",
         "tonalRamp": [
           "#0B0B0B",
-          "#242424",
-          "#404040",
-          "#5D5D5D",
-          "#808080",
-          "#A4A4A4",
-          "#CACACA",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#AEAEAE",
+          "#D1D1D1",
           "#EEEEEE"
         ],
-        "purpose": "Tiles, cajón, grupos de filtros (--c-paper)."
+        "purpose": "Tarjetas, barra superior, pase (--c-paper)."
       },
-      "tile-alt": {
+      "papel-alt": {
         "role": "neutral",
-        "displayName": "Tile alterno",
-        "canonical": "#F5F6FB",
-        "oklch": "oklch(97.4% 0.007 277.2)",
+        "displayName": "Papel alt",
+        "canonical": "#F6F7F8",
+        "oklch": "oklch(97.6% 0.002 247.8)",
         "tonalRamp": [
-          "#0B0B0D",
-          "#232426",
-          "#3F3F43",
-          "#5C5D61",
-          "#7F8084",
-          "#A3A4A9",
-          "#C9CACE",
-          "#EDEEF2"
+          "#0B0B0B",
+          "#262627",
+          "#444546",
+          "#656667",
+          "#88898A",
+          "#ADAEAF",
+          "#D0D1D1",
+          "#EEEEEF"
         ],
-        "purpose": "Superficies secundarias (--c-alt)."
+        "purpose": "Hover de filas en papel (--c-alt)."
       },
       "hundido": {
         "role": "neutral",
         "displayName": "Hundido",
-        "canonical": "#E4E7F2",
-        "oklch": "oklch(92.9% 0.015 273.8)",
+        "canonical": "#E9ECEE",
+        "oklch": "oklch(94.1% 0.004 236.5)",
         "tonalRamp": [
-          "#0A0B0F",
-          "#22242A",
-          "#3D3F47",
-          "#5B5D66",
-          "#7D808A",
-          "#A1A4AE",
-          "#C8CAD3",
-          "#ECEEF6"
+          "#0A0B0C",
+          "#252728",
+          "#434547",
+          "#646668",
+          "#87898B",
+          "#ACAEB0",
+          "#D0D1D2",
+          "#EEEEEF"
         ],
-        "purpose": "Campos, controles, pistas (--c-muted)."
+        "purpose": "Botones de control, buscador, filtros (--c-muted)."
       },
       "linea": {
         "role": "neutral",
-        "displayName": "Línea",
-        "canonical": "#DFE2EE",
-        "oklch": "oklch(91.4% 0.017 274.8)",
+        "displayName": "Linea",
+        "canonical": "#D9DDE1",
+        "oklch": "oklch(89.6% 0.007 247.9)",
         "tonalRamp": [
-          "#0A0B0F",
-          "#22242A",
-          "#3D3F48",
-          "#5B5D67",
-          "#7D808A",
-          "#A1A4AF",
-          "#C7CAD4",
-          "#ECEEF7"
+          "#0A0B0D",
+          "#242729",
+          "#424548",
+          "#63666A",
+          "#868A8D",
+          "#ABAEB1",
+          "#CFD1D3",
+          "#EEEEEF"
         ],
-        "purpose": "Divisiones internas (--c-line)."
+        "purpose": "Bordes de 1px y perforación del talón (--c-line)."
       },
       "borde-fuerte": {
         "role": "neutral",
         "displayName": "Borde fuerte",
-        "canonical": "#C6CADD",
-        "oklch": "oklch(84.2% 0.027 276.3)",
+        "canonical": "#C3C9CE",
+        "oklch": "oklch(83.3% 0.010 242.9)",
         "tonalRamp": [
-          "#090B11",
-          "#21232E",
-          "#3C3F4C",
-          "#595D6D",
-          "#7C7F91",
-          "#A0A4B5",
-          "#C6CADA",
-          "#EBEEFC"
+          "#090B0D",
+          "#23272A",
+          "#41464A",
+          "#61676B",
+          "#858A8E",
+          "#AAAEB2",
+          "#CED1D4",
+          "#EDEEEF"
         ],
-        "purpose": "Contorno del botón secundario (--border-strong)."
+        "purpose": "Bordes de controles enfocables."
       },
       "tinta": {
-        "role": "primary",
-        "displayName": "Tinta azul noche",
-        "canonical": "#12122A",
-        "oklch": "oklch(19.7% 0.047 281.1)",
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#111417",
+        "oklch": "oklch(18.9% 0.008 248.2)",
         "tonalRamp": [
-          "#090A15",
-          "#212234",
-          "#3C3D55",
-          "#595B77",
-          "#7B7D9C",
-          "#9FA2C1",
-          "#C5C8E5",
-          "#EAECFF"
+          "#0A0B0D",
+          "#242729",
+          "#424549",
+          "#63676A",
+          "#868A8D",
+          "#ABAEB1",
+          "#CFD1D3",
+          "#EEEEEF"
         ],
-        "purpose": "Texto y acciones principales (--c-ink, --c-primary)."
+        "purpose": "Texto principal y acciones (--c-ink)."
       },
       "tinta-suave": {
-        "role": "primary",
+        "role": "neutral",
         "displayName": "Tinta suave",
-        "canonical": "#2A2B48",
-        "oklch": "oklch(30.3% 0.052 281.3)",
+        "canonical": "#2A3035",
+        "oklch": "oklch(30.5% 0.012 243.2)",
         "tonalRamp": [
-          "#090A16",
-          "#212236",
-          "#3B3D58",
-          "#585A7A",
-          "#7A7D9F",
-          "#9FA1C4",
-          "#C5C8E8",
-          "#EAECFF"
+          "#090B0E",
+          "#22272B",
+          "#40464B",
+          "#60676D",
+          "#838A90",
+          "#A9AFB3",
+          "#CED1D5",
+          "#EDEFF0"
         ],
-        "purpose": "Hover de la acción principal (--primary-hover)."
+        "purpose": "Hover del botón primario."
       },
       "tinta-media": {
         "role": "neutral",
         "displayName": "Tinta media",
-        "canonical": "#5B5E78",
-        "oklch": "oklch(48.9% 0.042 279.6)",
+        "canonical": "#4F575E",
+        "oklch": "oklch(45.2% 0.015 244.5)",
         "tonalRamp": [
-          "#090A14",
-          "#212233",
-          "#3C3E53",
-          "#595B74",
-          "#7B7E99",
-          "#9FA2BE",
-          "#C5C9E2",
-          "#EAEDFF"
+          "#090C0E",
+          "#22272C",
+          "#3F464C",
+          "#5F676E",
+          "#828A91",
+          "#A8AFB5",
+          "#CDD2D5",
+          "#EDEFF0"
         ],
-        "purpose": "Etiquetas y texto secundario (--c-mid)."
+        "purpose": "Texto secundario, 7:1 sobre blanco (--c-mid)."
       },
       "tinta-tenue": {
         "role": "neutral",
         "displayName": "Tinta tenue",
-        "canonical": "#9497B3",
-        "oklch": "oklch(68.3% 0.041 280.4)",
+        "canonical": "#7D858C",
+        "oklch": "oklch(61.2% 0.014 244.4)",
         "tonalRamp": [
-          "#090A14",
-          "#212232",
-          "#3C3E53",
-          "#595B74",
-          "#7B7E99",
-          "#9FA2BE",
-          "#C6C8E2",
-          "#EAEDFF"
+          "#090C0E",
+          "#22272C",
+          "#3F464C",
+          "#5F676E",
+          "#838A91",
+          "#A8AFB4",
+          "#CDD1D5",
+          "#EDEFF0"
         ],
-        "purpose": "Marcas del dial, deshabilitados (--c-faint)."
+        "purpose": "Texto deshabilitado."
       },
       "ember": {
-        "role": "error",
+        "role": "danger",
         "displayName": "Ember",
-        "canonical": "#C82030",
-        "oklch": "oklch(53.8% 0.200 23.3)",
+        "canonical": "#C4302B",
+        "oklch": "oklch(54.2% 0.186 27.4)",
         "tonalRamp": [
-          "#2A0000",
-          "#570000",
-          "#840007",
-          "#B10222",
-          "#DE3B42",
-          "#FF6868",
-          "#FF9894",
-          "#FFC7C1"
+          "#270000",
+          "#5A0000",
+          "#8C0000",
+          "#B92321",
+          "#DE564B",
+          "#FA897C",
+          "#FFBBB1",
+          "#FFE6E2"
         ],
-        "purpose": "Error y destructivo (--c-ember)."
+        "purpose": "Errores y pérdidas."
       },
-      "sol": {
-        "role": "secondary",
-        "displayName": "Amarillo sol",
-        "canonical": "#FFC83A",
-        "oklch": "oklch(85.9% 0.160 86.1)",
+      "ambar": {
+        "role": "accent",
+        "displayName": "Ambar",
+        "canonical": "#F4B53F",
+        "oklch": "oklch(81.2% 0.147 79.1)",
         "tonalRamp": [
-          "#1A0500",
-          "#3C1B00",
-          "#603500",
-          "#835300",
-          "#AA7600",
-          "#CF9C00",
-          "#F2C454",
-          "#FFEA93"
+          "#1B0400",
+          "#431A00",
+          "#6B3600",
+          "#925800",
+          "#B57D00",
+          "#D3A557",
+          "#EACC9D",
+          "#F9EDDA"
         ],
-        "purpose": "Solo dinero (--c-sun)."
+        "purpose": "Único acento: pendiente, cambiado, en vivo (--tb-amber)."
       },
-      "sol-texto": {
-        "role": "secondary",
-        "displayName": "Ocre sobre sol",
-        "canonical": "#5A4500",
-        "oklch": "oklch(40.2% 0.082 88.8)",
+      "ambar-texto": {
+        "role": "accent",
+        "displayName": "Ambar texto",
+        "canonical": "#7A5205",
+        "oklch": "oklch(47.1% 0.097 75.6)",
         "tonalRamp": [
-          "#120900",
-          "#302200",
-          "#4F3D06",
-          "#705B22",
-          "#947E43",
-          "#B9A26A",
-          "#DDC996",
-          "#FEEDC3"
+          "#170700",
+          "#3B1F00",
+          "#613C00",
+          "#865D18",
+          "#A98147",
+          "#C9A87A",
+          "#E3CDB0",
+          "#F6EDE1"
         ],
-        "purpose": "Texto secundario sobre tiles de dinero."
+        "purpose": "Texto sobre ámbar suave."
       },
-      "coral": {
-        "role": "secondary",
-        "displayName": "Coral en vivo",
-        "canonical": "#FF5A5F",
-        "oklch": "oklch(68.9% 0.200 22.4)",
+      "ambar-borde": {
+        "role": "accent",
+        "displayName": "Ambar borde",
+        "canonical": "#B07A0E",
+        "oklch": "oklch(61.9% 0.126 76.8)",
         "tonalRamp": [
-          "#2A0000",
-          "#570000",
-          "#84000A",
-          "#B10024",
-          "#DF3A45",
-          "#FF686A",
-          "#FF9896",
-          "#FFC7C2"
+          "#190500",
+          "#401C00",
+          "#683800",
+          "#8E5A00",
+          "#B17E26",
+          "#D0A667",
+          "#E8CCA5",
+          "#F8EDDD"
         ],
-        "purpose": "Solo lo que está corriendo (--c-coral)."
+        "purpose": "Borde discontinuo del estado pendiente."
       },
-      "coral-hover": {
-        "role": "secondary",
-        "displayName": "Coral hover",
-        "canonical": "#FF7A7E",
-        "oklch": "oklch(73.5% 0.162 20.1)",
-        "tonalRamp": [
-          "#250000",
-          "#4F0009",
-          "#79081E",
-          "#A32A36",
-          "#CF4F56",
-          "#F7777B",
-          "#FFA4A4",
-          "#FFCFCE"
-        ],
-        "purpose": "Hover de Iniciar."
-      },
-      "violeta": {
-        "role": "tertiary",
-        "displayName": "Violeta foco",
-        "canonical": "#6D4BFF",
-        "oklch": "oklch(56.3% 0.250 283.5)",
-        "tonalRamp": [
-          "#0F003E",
-          "#250076",
-          "#3E00AC",
-          "#582EDD",
-          "#7758FF",
-          "#9784FF",
-          "#BCB2FF",
-          "#E0DDFF"
-        ],
-        "purpose": "Foco, selección, progreso; cliente 1 (--c-violet)."
-      },
-      "teal": {
-        "role": "tertiary",
-        "displayName": "Teal",
-        "canonical": "#12B5A6",
-        "oklch": "oklch(69.6% 0.121 184.3)",
-        "tonalRamp": [
-          "#00120E",
-          "#003029",
-          "#005046",
-          "#007265",
-          "#009789",
-          "#30BCAD",
-          "#72E1D2",
-          "#ABFFF5"
-        ],
-        "purpose": "Aprobada, TRM; cliente 3 (--c-teal)."
-      },
-      "naranja": {
-        "role": "tertiary",
-        "displayName": "Naranja",
-        "canonical": "#FF9F1C",
-        "oklch": "oklch(78.3% 0.168 66.2)",
-        "tonalRamp": [
-          "#210000",
-          "#480C00",
-          "#702500",
-          "#974200",
-          "#C16500",
-          "#E78C00",
-          "#FFB659",
-          "#FFDF96"
-        ],
-        "purpose": "Cliente 4 (--c-tang)."
-      },
-      "azul": {
-        "role": "tertiary",
-        "displayName": "Azul",
-        "canonical": "#2E86FF",
-        "oklch": "oklch(63.4% 0.198 257.8)",
-        "tonalRamp": [
-          "#000235",
-          "#001967",
-          "#003698",
-          "#0056C6",
-          "#217BF3",
-          "#4FA3FF",
-          "#80CBFF",
-          "#B2F1FF"
-        ],
-        "purpose": "Cliente 5."
-      },
-      "magenta": {
-        "role": "tertiary",
-        "displayName": "Magenta",
-        "canonical": "#C94BD8",
-        "oklch": "oklch(63.7% 0.227 323.3)",
-        "tonalRamp": [
-          "#1F0026",
-          "#45004F",
-          "#6C0079",
-          "#930DA2",
-          "#BD3ECC",
-          "#E36AF2",
-          "#FF9AFF",
-          "#FFC8FF"
-        ],
-        "purpose": "Cliente 6."
-      },
-      "verde": {
-        "role": "tertiary",
-        "displayName": "Verde",
-        "canonical": "#3FAE4F",
-        "oklch": "oklch(66.6% 0.168 145.9)",
-        "tonalRamp": [
-          "#001300",
-          "#003100",
-          "#005200",
-          "#007415",
-          "#24993A",
-          "#57BF63",
-          "#89E490",
-          "#BAFFBE"
-        ],
-        "purpose": "Cliente 7."
-      },
-      "oro": {
-        "role": "tertiary",
-        "displayName": "Oro",
-        "canonical": "#E8A400",
-        "oklch": "oklch(76.4% 0.159 78.8)",
-        "tonalRamp": [
-          "#1C0300",
-          "#401700",
-          "#653100",
-          "#8A4E00",
-          "#B27100",
-          "#D89700",
-          "#FBBF57",
-          "#FFE695"
-        ],
-        "purpose": "Cliente 8."
-      },
-      "dock-texto": {
+      "tablero": {
         "role": "neutral",
-        "displayName": "Texto del dock",
-        "canonical": "#C9CCE6",
-        "oklch": "oklch(85.1% 0.036 280.4)",
+        "displayName": "Tablero",
+        "canonical": "#121619",
+        "oklch": "oklch(19.7% 0.009 240.4)",
         "tonalRamp": [
-          "#0A0A13",
-          "#212331",
-          "#3C3E50",
-          "#595C71",
-          "#7C7E96",
-          "#A0A3BB",
-          "#C6C9DF",
-          "#EBEDFF"
+          "#0A0B0D",
+          "#242729",
+          "#414649",
+          "#62676B",
+          "#858A8E",
+          "#AAAEB2",
+          "#CFD1D3",
+          "#EDEEEF"
         ],
-        "purpose": "Ítems inactivos del dock."
+        "purpose": "Fondo del tablero de salidas (--tb-board)."
       },
-      "pendiente-fondo": {
-        "role": "status",
-        "displayName": "Estado: pendiente-fondo",
-        "canonical": "#FFF4CC",
-        "oklch": "oklch(96.6% 0.053 94.4)",
-        "tonalRamp": [
-          "#0F0B01",
-          "#2A240C",
-          "#483F22",
-          "#675D3C",
-          "#8A805C",
-          "#AFA580",
-          "#D4CBA9",
-          "#F6EFD3"
-        ],
-        "purpose": "Insignias de estado."
-      },
-      "pendiente-borde": {
-        "role": "status",
-        "displayName": "Estado: pendiente-borde",
-        "canonical": "#B38600",
-        "oklch": "oklch(64.6% 0.132 84.7)",
-        "tonalRamp": [
-          "#180600",
-          "#391D00",
-          "#5B3800",
-          "#7E5500",
-          "#A47800",
-          "#C99D36",
-          "#EDC56F",
-          "#FFEAA5"
-        ],
-        "purpose": "Insignias de estado."
-      },
-      "aprobada-fondo": {
-        "role": "status",
-        "displayName": "Estado: aprobada-fondo",
-        "canonical": "#D7F5EE",
-        "oklch": "oklch(94.7% 0.033 180.0)",
-        "tonalRamp": [
-          "#040E0B",
-          "#172824",
-          "#2F4540",
-          "#4A645E",
-          "#6C8781",
-          "#90ABA5",
-          "#B8D1CB",
-          "#DFF4EF"
-        ],
-        "purpose": "Insignias de estado."
-      },
-      "aprobada-borde": {
-        "role": "status",
-        "displayName": "Estado: aprobada-borde",
-        "canonical": "#0B8A7C",
-        "oklch": "oklch(56.9% 0.100 182.4)",
-        "tonalRamp": [
-          "#00110D",
-          "#002E27",
-          "#004E43",
-          "#006F62",
-          "#209385",
-          "#54B8A9",
-          "#87DDCF",
-          "#B9FFF2"
-        ],
-        "purpose": "Insignias de estado."
-      },
-      "aprobada-texto": {
-        "role": "status",
-        "displayName": "Estado: aprobada-texto",
-        "canonical": "#0B5C53",
-        "oklch": "oklch(42.8% 0.073 183.1)",
-        "tonalRamp": [
-          "#00100D",
-          "#002C26",
-          "#054A43",
-          "#256A61",
-          "#498F84",
-          "#70B3A9",
-          "#9DD8CE",
-          "#C9FBF2"
-        ],
-        "purpose": "Insignias de estado."
-      },
-      "rechazada-fondo": {
-        "role": "status",
-        "displayName": "Estado: rechazada-fondo",
-        "canonical": "#FFE3E4",
-        "oklch": "oklch(93.9% 0.031 15.3)",
-        "tonalRamp": [
-          "#110809",
-          "#2E2020",
-          "#4D3A3B",
-          "#6E5758",
-          "#92797A",
-          "#B79D9E",
-          "#DBC4C5",
-          "#FDE9EA"
-        ],
-        "purpose": "Insignias de estado."
-      },
-      "rechazada-borde": {
-        "role": "status",
-        "displayName": "Estado: rechazada-borde",
-        "canonical": "#D63A40",
-        "oklch": "oklch(58.5% 0.192 23.6)",
-        "tonalRamp": [
-          "#290000",
-          "#550000",
-          "#82000A",
-          "#AE1024",
-          "#DB4044",
-          "#FF6C6A",
-          "#FF9B96",
-          "#FFC9C2"
-        ],
-        "purpose": "Insignias de estado."
-      },
-      "rechazada-texto": {
-        "role": "status",
-        "displayName": "Estado: rechazada-texto",
-        "canonical": "#A1222A",
-        "oklch": "oklch(46.6% 0.162 23.3)",
-        "tonalRamp": [
-          "#250000",
-          "#4F0004",
-          "#7A0A17",
-          "#A42B30",
-          "#CF5050",
-          "#F77875",
-          "#FFA49F",
-          "#FFD0CA"
-        ],
-        "purpose": "Insignias de estado."
-      },
-      "noche-fondo": {
+      "tablero-fila": {
         "role": "neutral",
-        "displayName": "Modo oscuro: fondo",
-        "canonical": "#0D0E1A",
-        "oklch": "oklch(16.9% 0.025 279.7)",
+        "displayName": "Tablero fila",
+        "canonical": "#1B2024",
+        "oklch": "oklch(24.0% 0.011 242.2)",
         "tonalRamp": [
-          "#0A0B11",
-          "#22232D",
-          "#3D3F4B",
-          "#5A5C6B",
-          "#7D7F8F",
-          "#A1A3B4",
-          "#C7C9D9",
-          "#ECEDFB"
+          "#090B0D",
+          "#23272A",
+          "#40464A",
+          "#61676C",
+          "#848A8F",
+          "#AAAFB3",
+          "#CED1D4",
+          "#EDEFF0"
         ],
-        "purpose": "Valor de .dark."
+        "purpose": "Botones secundarios y fila activa del tablero."
       },
-      "noche-tile": {
+      "tablero-linea": {
         "role": "neutral",
-        "displayName": "Modo oscuro: tile",
-        "canonical": "#171933",
-        "oklch": "oklch(22.6% 0.050 278.3)",
+        "displayName": "Tablero linea",
+        "canonical": "#2A3136",
+        "oklch": "oklch(30.8% 0.013 239.0)",
         "tonalRamp": [
-          "#090A16",
-          "#202236",
-          "#3A3E57",
-          "#575B79",
-          "#797E9E",
-          "#9DA2C3",
-          "#C3C8E7",
-          "#E8EDFF"
+          "#090C0E",
+          "#22272B",
+          "#3F464B",
+          "#5F676D",
+          "#838A90",
+          "#A8AFB4",
+          "#CDD2D5",
+          "#EDEFF0"
         ],
-        "purpose": "Valor de .dark."
+        "purpose": "Separadores del tablero."
       },
-      "noche-tile-alt": {
+      "tablero-texto": {
         "role": "neutral",
-        "displayName": "Modo oscuro: tile-alt",
-        "canonical": "#13152A",
-        "oklch": "oklch(20.6% 0.042 277.9)",
+        "displayName": "Tablero texto",
+        "canonical": "#F1F3F4",
+        "oklch": "oklch(96.3% 0.003 228.8)",
         "tonalRamp": [
-          "#090A14",
-          "#202333",
-          "#3B3E53",
-          "#585C75",
-          "#7A7E99",
-          "#9EA3BE",
-          "#C4C9E2",
-          "#E9EDFF"
+          "#0B0B0C",
+          "#252727",
+          "#444546",
+          "#656667",
+          "#88898A",
+          "#ADAEAF",
+          "#D0D1D1",
+          "#EEEEEF"
         ],
-        "purpose": "Valor de .dark."
+        "purpose": "Texto sobre el tablero."
+      },
+      "tablero-texto-medio": {
+        "role": "neutral",
+        "displayName": "Tablero texto medio",
+        "canonical": "#AAB2B9",
+        "oklch": "oklch(75.9% 0.013 244.3)",
+        "tonalRamp": [
+          "#090C0E",
+          "#22272B",
+          "#3F464C",
+          "#60676D",
+          "#838A90",
+          "#A9AFB4",
+          "#CDD1D5",
+          "#EDEFF0"
+        ],
+        "purpose": "Texto secundario sobre el tablero."
+      },
+      "noche-suelo": {
+        "role": "neutral",
+        "displayName": "Noche suelo",
+        "canonical": "#0E1012",
+        "oklch": "oklch(17.2% 0.005 248.1)",
+        "tonalRamp": [
+          "#0A0B0C",
+          "#252728",
+          "#434548",
+          "#646669",
+          "#87898C",
+          "#ACAEB0",
+          "#D0D1D2",
+          "#EEEEEF"
+        ],
+        "purpose": "Equivalente en modo noche."
+      },
+      "noche-papel": {
+        "role": "neutral",
+        "displayName": "Noche papel",
+        "canonical": "#181C1F",
+        "oklch": "oklch(22.4% 0.008 240.3)",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#242729",
+          "#414649",
+          "#62676A",
+          "#858A8D",
+          "#AAAEB2",
+          "#CFD1D3",
+          "#EDEEEF"
+        ],
+        "purpose": "Equivalente en modo noche."
       },
       "noche-hundido": {
         "role": "neutral",
-        "displayName": "Modo oscuro: hundido",
-        "canonical": "#232646",
-        "oklch": "oklch(28.3% 0.059 277.9)",
+        "displayName": "Noche hundido",
+        "canonical": "#24292D",
+        "oklch": "oklch(27.8% 0.010 242.1)",
         "tonalRamp": [
-          "#080A18",
-          "#1F2238",
-          "#393D5B",
-          "#565B7E",
-          "#787DA3",
-          "#9CA2C8",
-          "#C2C8EC",
-          "#E7EDFF"
+          "#090B0D",
+          "#23272A",
+          "#41464A",
+          "#61676C",
+          "#848A8F",
+          "#AAAFB2",
+          "#CED1D4",
+          "#EDEFF0"
         ],
-        "purpose": "Valor de .dark."
+        "purpose": "Equivalente en modo noche."
       },
       "noche-linea": {
         "role": "neutral",
-        "displayName": "Modo oscuro: linea",
-        "canonical": "#2A2D4D",
-        "oklch": "oklch(31.1% 0.057 278.4)",
+        "displayName": "Noche linea",
+        "canonical": "#2E3439",
+        "oklch": "oklch(32.1% 0.012 243.2)",
         "tonalRamp": [
-          "#080A18",
-          "#1F2238",
-          "#3A3D5A",
-          "#565B7D",
-          "#787DA3",
-          "#9CA2C8",
-          "#C3C8EB",
-          "#E8ECFF"
+          "#090B0E",
+          "#23272B",
+          "#40464B",
+          "#60676D",
+          "#848A90",
+          "#A9AFB3",
+          "#CED1D4",
+          "#EDEFF0"
         ],
-        "purpose": "Valor de .dark."
-      },
-      "noche-borde-fuerte": {
-        "role": "neutral",
-        "displayName": "Modo oscuro: borde-fuerte",
-        "canonical": "#3A3E66",
-        "oklch": "oklch(37.9% 0.068 278.3)",
-        "tonalRamp": [
-          "#08091A",
-          "#1F213C",
-          "#383C5F",
-          "#555A83",
-          "#767CA9",
-          "#9BA1CE",
-          "#C1C7F1",
-          "#E6ECFF"
-        ],
-        "purpose": "Valor de .dark."
+        "purpose": "Equivalente en modo noche."
       },
       "noche-tinta": {
         "role": "neutral",
-        "displayName": "Modo oscuro: tinta",
-        "canonical": "#F1F1FA",
-        "oklch": "oklch(96.1% 0.012 286.2)",
+        "displayName": "Noche tinta",
+        "canonical": "#F1F3F4",
+        "oklch": "oklch(96.3% 0.003 228.8)",
         "tonalRamp": [
-          "#0B0B0E",
-          "#232328",
-          "#3F3F45",
-          "#5D5D64",
-          "#7F7F87",
-          "#A4A4AC",
-          "#CACAD1",
-          "#EEEEF4"
+          "#0B0B0C",
+          "#252727",
+          "#444546",
+          "#656667",
+          "#88898A",
+          "#ADAEAF",
+          "#D0D1D1",
+          "#EEEEEF"
         ],
-        "purpose": "Valor de .dark."
+        "purpose": "Equivalente en modo noche."
       },
       "noche-tinta-media": {
         "role": "neutral",
-        "displayName": "Modo oscuro: tinta-media",
-        "canonical": "#A3A6C4",
-        "oklch": "oklch(73.3% 0.043 280.8)",
+        "displayName": "Noche tinta media",
+        "canonical": "#AAB2B9",
+        "oklch": "oklch(75.9% 0.013 244.3)",
         "tonalRamp": [
-          "#090A15",
-          "#212233",
-          "#3C3E54",
-          "#595B75",
-          "#7B7E9A",
-          "#9FA2BF",
-          "#C5C8E3",
-          "#EAEDFF"
+          "#090C0E",
+          "#22272B",
+          "#3F464C",
+          "#60676D",
+          "#838A90",
+          "#A9AFB4",
+          "#CDD1D5",
+          "#EDEFF0"
         ],
-        "purpose": "Valor de .dark."
+        "purpose": "Equivalente en modo noche."
       },
-      "noche-tinta-tenue": {
+      "noche-tablero": {
         "role": "neutral",
-        "displayName": "Modo oscuro: tinta-tenue",
-        "canonical": "#6E7191",
-        "oklch": "oklch(55.8% 0.050 280.5)",
+        "displayName": "Noche tablero",
+        "canonical": "#07090A",
+        "oklch": "oklch(13.8% 0.004 226.7)",
         "tonalRamp": [
-          "#090A16",
-          "#212235",
-          "#3B3D57",
-          "#585B79",
-          "#7A7D9E",
-          "#9EA2C3",
-          "#C5C8E7",
-          "#E9ECFF"
+          "#0A0B0C",
+          "#252728",
+          "#434547",
+          "#636768",
+          "#878A8B",
+          "#ACAEAF",
+          "#CFD1D2",
+          "#EEEEEF"
         ],
-        "purpose": "Valor de .dark."
+        "purpose": "Equivalente en modo noche."
       },
       "noche-ember": {
-        "role": "neutral",
-        "displayName": "Modo oscuro: ember",
-        "canonical": "#FF6B73",
-        "oklch": "oklch(71.3% 0.181 19.7)",
+        "role": "danger",
+        "displayName": "Noche ember",
+        "canonical": "#FF7870",
+        "oklch": "oklch(73.0% 0.166 25.4)",
         "tonalRamp": [
-          "#270000",
-          "#520006",
-          "#7F001A",
-          "#AA1D32",
-          "#D64552",
-          "#FF7077",
-          "#FF9EA1",
-          "#FFCBCB"
+          "#250000",
+          "#560000",
+          "#860010",
+          "#B23030",
+          "#D75D57",
+          "#F38D85",
+          "#FFBDB6",
+          "#FFE7E4"
         ],
-        "purpose": "Valor de .dark."
+        "purpose": "Equivalente en modo noche."
       },
-      "noche-dock": {
+      "noche-ambar-texto": {
         "role": "neutral",
-        "displayName": "Modo oscuro: dock",
-        "canonical": "#262948",
-        "oklch": "oklch(29.4% 0.056 278.1)",
+        "displayName": "Noche ambar texto",
+        "canonical": "#FFD98A",
+        "oklch": "oklch(90.1% 0.106 84.7)",
         "tonalRamp": [
-          "#080A17",
-          "#1F2238",
-          "#3A3D5A",
-          "#565B7C",
-          "#787DA2",
-          "#9CA2C7",
-          "#C3C8EB",
-          "#E8EDFF"
+          "#150800",
+          "#392100",
+          "#5E3F00",
+          "#826000",
+          "#A5843B",
+          "#C5AA73",
+          "#E1CFAB",
+          "#F5EEE0"
         ],
-        "purpose": "Valor de .dark."
+        "purpose": "Equivalente en modo noche."
       }
     },
     "typographyMeta": {
-      "display": {
-        "displayName": "Display",
-        "purpose": "Títulos de página."
+      "cifra-reloj": {
+        "displayName": "Reloj",
+        "purpose": "#timerDisplay en el talón del pase."
       },
       "cifra-dinero": {
-        "displayName": "Cifra de dinero",
-        "purpose": "Saldo y presupuesto (56px en el presupuesto de administración)."
+        "displayName": "Dinero",
+        "purpose": "Presupuesto y saldo."
       },
-      "cifra-reloj": {
-        "displayName": "Cifra de reloj",
-        "purpose": "Tiempo en el centro de la rueda."
-      },
-      "cifra-indicador": {
-        "displayName": "Cifra de indicador",
-        "purpose": "Franja de indicadores y total de la rueda del equipo."
+      "cifra-tramo": {
+        "displayName": "Tramo",
+        "purpose": "Cifras del pase del dinero."
       },
       "headline": {
-        "displayName": "Headline",
-        "purpose": "Actividad en curso junto a la rueda."
+        "displayName": "Titular",
+        "purpose": "Centro de mando."
       },
       "title": {
-        "displayName": "Title",
-        "purpose": "Títulos de tile y sección (16px en saldo y semana)."
+        "displayName": "Título",
+        "purpose": "Cabeceras de tablero y nombres."
       },
       "body": {
-        "displayName": "Body",
-        "purpose": "Interfaz general."
+        "displayName": "Texto",
+        "purpose": "Interfaz."
       },
-      "label": {
-        "displayName": "Label",
-        "purpose": "Etiquetas de campo, horas del dial."
+      "campo": {
+        "displayName": "Campo",
+        "purpose": "Inputs del pase."
       },
-      "leyenda-cabeza": {
-        "displayName": "Cabeza de leyenda",
-        "purpose": "Cabecera de la leyenda de la rueda, en mayúsculas, siempre con dato."
-      },
-      "minimo": {
-        "displayName": "Mínimo",
-        "purpose": "Piso de 11px (total de barras, dock en celular)."
+      "rotulo": {
+        "displayName": "Rótulo",
+        "purpose": "Etiquetas y banderas en mayúsculas."
       }
     },
     "shadows": [
       {
-        "name": "tile",
-        "value": "0 1px 2px rgba(18, 18, 42, 0.04), 0 16px 32px -24px rgba(18, 18, 42, 0.35)",
-        "dark": "0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 32px -22px rgba(0, 0, 0, 0.75)",
-        "purpose": "Todos los tiles (--shadow-card)."
+        "name": "shadow-card",
+        "value": "0 1px 2px rgba(17,20,23,0.05)",
+        "purpose": "Tarjetas."
       },
       {
-        "name": "elevado",
-        "value": "0 2px 4px rgba(18, 18, 42, 0.06), 0 24px 48px -24px rgba(18, 18, 42, 0.5)",
-        "dark": "0 2px 4px rgba(0, 0, 0, 0.45), 0 26px 50px -24px rgba(0, 0, 0, 0.85)",
-        "purpose": "Cronómetro, presupuesto, alerta de sobretiempo (--shadow-lift)."
+        "name": "shadow-lift",
+        "value": "0 1px 2px rgba(17,20,23,0.06), 0 10px 28px -12px rgba(17,20,23,0.22)",
+        "purpose": "Solo el pase."
       },
       {
-        "name": "dock",
-        "value": "0 18px 40px -16px rgba(18, 18, 42, 0.6)",
-        "purpose": "Dock flotante."
-      },
-      {
-        "name": "cajon",
-        "value": "0 24px 60px -20px rgba(18, 18, 42, 0.5)",
-        "purpose": "Cajón del menú en escritorio."
-      },
-      {
-        "name": "foco",
-        "value": "outline: 2px solid #6D4BFF; outline-offset: 2px",
-        "purpose": "Foco visible en todos los controles; en campos del cronómetro, box-shadow 0 0 0 2px violeta."
+        "name": "paleta",
+        "value": "0 24px 60px rgba(0,0,0,0.28)",
+        "purpose": "Paleta Ir a…"
       }
     ],
     "motion": [
       {
-        "name": "pulso-en-vivo",
-        "value": "rueda-live 1.4s ease-in-out infinite",
-        "purpose": "Halo coral del punto en vivo mientras el cronómetro corre; se apaga con prefers-reduced-motion."
+        "name": "paleta-entrada",
+        "value": "opacity 160ms ease-out, transform 200ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Apertura de Ir a…; sin movimiento con prefers-reduced-motion."
       },
       {
-        "name": "cajon",
-        "value": "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
-        "purpose": "Deslizamiento del cajón; sin transición con prefers-reduced-motion."
-      },
-      {
-        "name": "estado",
-        "value": "150ms ease-out",
-        "purpose": "Color y fondo de los ítems del dock."
+        "name": "hover-fila",
+        "value": "background-color 120ms ease-out",
+        "purpose": "Filas y botones."
       }
     ],
     "breakpoints": [
       {
         "name": "celular",
-        "value": "767px",
-        "note": "max-width"
+        "value": "767px"
       },
       {
-        "name": "tablet",
-        "value": "1023px",
-        "note": "max-width; mosaico a una columna, dock a todo el ancho"
+        "name": "tableta",
+        "value": "1023px"
       },
       {
-        "name": "escritorio",
-        "value": "1024px",
-        "note": "min-width; dock centrado, cajón de 300px"
-      },
-      {
-        "name": "rueda-lado",
-        "value": "1100px",
-        "note": "min-width; rueda de 400px a la izquierda del tile"
+        "name": "pc",
+        "value": "1024px"
       }
-    ],
-    "clientPalette": [
-      "#6D4BFF",
-      "#FF5A5F",
-      "#12B5A6",
-      "#FF9F1C",
-      "#2E86FF",
-      "#C94BD8",
-      "#3FAE4F",
-      "#E8A400"
     ]
   },
   "components": [
     {
-      "name": "Botón Registrar",
+      "name": "Botón primario",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Acción principal en tinta.",
-      "html": "<button class=\"ds-btn-primary\">Registrar</button>",
-      "css": ".ds-btn-primary{font:700 16px 'Onest',sans-serif;min-height:54px;padding:0 28px;border:0;border-radius:14px;background:#12122A;color:#fff;cursor:pointer;transition:background-color 150ms ease-out}.ds-btn-primary:hover{background:#2A2B48}.ds-btn-primary:focus-visible{outline:2px solid #6D4BFF;outline-offset:2px}"
-    },
-    {
-      "name": "Botón Iniciar (en vivo)",
-      "kind": "button",
-      "refersTo": "button-vivo",
-      "description": "Solo para arrancar el cronómetro.",
-      "html": "<button class=\"ds-btn-vivo\">Iniciar</button>",
-      "css": ".ds-btn-vivo{font:700 15px 'Onest',sans-serif;min-height:48px;padding:0 24px;border:0;border-radius:14px;background:#FF5A5F;color:#12122A;cursor:pointer}.ds-btn-vivo:hover{background:#FF7A7E}.ds-btn-vivo:focus-visible{outline:2px solid #6D4BFF;outline-offset:2px}"
+      "description": "Acción principal: registrar tarea, registrar pago, iniciar.",
+      "html": "<button class=\"ds-btn-primary\">Registrar tarea</button>",
+      "css": ".ds-btn-primary { font-family: Archivo, system-ui, sans-serif; background: #111417; color: #fff; height: 46px; padding: 0 20px; border: 0; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 120ms ease-out; } .ds-btn-primary:hover { background: #2A3035; } .ds-btn-primary:focus-visible { outline: 2px solid #111417; outline-offset: 2px; }"
     },
     {
       "name": "Botón de control",
       "kind": "button",
       "refersTo": "button-control",
-      "description": "Pausar, Detener, + Horas / Artes.",
-      "html": "<button class=\"ds-btn-control\">Pausar</button>",
-      "css": ".ds-btn-control{font:700 15px 'Onest',sans-serif;min-height:48px;padding:0 24px;border:0;border-radius:14px;background:#E4E7F2;color:#12122A;cursor:pointer}.ds-btn-control:hover{background:#DFE2EE}.ds-btn-control:focus-visible{outline:2px solid #6D4BFF;outline-offset:2px}.ds-btn-control:disabled{background:rgb(228 231 242 / .6);color:#9497B3}"
+      "description": "Pausar, reiniciar y acciones secundarias.",
+      "html": "<button class=\"ds-btn-ctrl\">Pausar</button>",
+      "css": ".ds-btn-ctrl { font-family: Archivo, system-ui, sans-serif; background: #E9ECEE; color: #111417; height: 42px; padding: 0 16px; border: 0; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; } .ds-btn-ctrl:hover { background: #D9DDE1; } .ds-btn-ctrl:focus-visible { outline: 2px solid #111417; outline-offset: 2px; }"
     },
     {
-      "name": "Campo",
+      "name": "Campo del pase",
       "kind": "input",
       "refersTo": "input",
-      "description": "Campo hundido sin borde; foco con anillo violeta.",
-      "html": "<label class=\"ds-field\"><span>Cliente</span><input class=\"ds-input\" placeholder=\"Nombre del cliente\"></label>",
-      "css": ".ds-field{display:flex;flex-direction:column;gap:6px;font:600 12px 'Onest',sans-serif;color:#5B5E78}.ds-input{font:400 14px 'Onest',sans-serif;padding:11px 14px;border:0;border-radius:12px;background:#E4E7F2;color:#12122A;caret-color:#6D4BFF;outline:none}.ds-input:focus{background:#fff;box-shadow:0 0 0 2px #6D4BFF}"
+      "description": "Campo sin caja con línea inferior, rótulo en mayúsculas.",
+      "html": "<label class=\"ds-field\"><span>Cliente / cuenta</span><input placeholder=\"Ej. Nike, Cliente A\"></label>",
+      "css": ".ds-field { font-family: Archivo, system-ui, sans-serif; display: flex; flex-direction: column; gap: 6px; width: 260px; } .ds-field span { font-size: 11.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: #4F575E; } .ds-field input { font-family: Archivo, system-ui, sans-serif; border: 0; border-bottom: 1px solid #D9DDE1; height: 40px; font-size: 16px; font-weight: 600; color: #111417; background: transparent; outline: none; } .ds-field input:focus { border-bottom-color: #111417; }"
     },
     {
-      "name": "Dock flotante",
+      "name": "Barra de enlaces",
       "kind": "nav",
-      "refersTo": "dock",
-      "description": "Navegación principal en todos los anchos.",
-      "html": "<nav class=\"ds-dock\"><button class=\"ds-dock-item is-active\">Tracker</button><button class=\"ds-dock-item\">Actividad</button><button class=\"ds-dock-fab\" aria-label=\"Agregar\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg></button><button class=\"ds-dock-item\">Cobro</button><button class=\"ds-dock-item\">Más</button></nav>",
-      "css": ".ds-dock{display:inline-flex;align-items:center;gap:4px;padding:8px;border-radius:22px;background:#12122A;box-shadow:0 18px 40px -16px rgba(18,18,42,.6)}.ds-dock-item{font:600 14px 'Onest',sans-serif;padding:11px 16px;border:0;border-radius:14px;background:transparent;color:#C9CCE6;cursor:pointer;transition:background-color 150ms ease-out,color 150ms ease-out}.ds-dock-item:hover{background:rgb(255 255 255 / .08);color:#fff}.ds-dock-item.is-active{background:#ECEEF6;color:#12122A}.ds-dock-fab{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border:0;border-radius:14px;background:#ECEEF6;color:#12122A;cursor:pointer}.ds-dock-fab:hover{background:#fff}.ds-dock-item:focus-visible,.ds-dock-fab:focus-visible{outline:2px solid #6D4BFF;outline-offset:2px}"
+      "refersTo": "barra-enlace",
+      "description": "Fila de enlaces de texto en la barra superior, activo subrayado.",
+      "html": "<nav class=\"ds-links\"><a class=\"on\">Inicio</a><a>Aprobar <b>4</b></a><a>Nómina</a><a>Clientes</a></nav>",
+      "css": ".ds-links { font-family: Archivo, system-ui, sans-serif; display: flex; gap: 22px; border-bottom: 1px solid #D9DDE1; background: #fff; padding: 0 16px; } .ds-links a { height: 44px; display: inline-flex; align-items: center; gap: 6px; color: #4F575E; font-size: 14px; border-bottom: 2px solid transparent; cursor: pointer; } .ds-links a:hover { color: #111417; } .ds-links a.on { color: #111417; font-weight: 600; border-bottom-color: #111417; } .ds-links b { background: #F4B53F; color: #111417; font-size: 11.5px; padding: 0 6px; border-radius: 9px; }"
     },
     {
-      "name": "Insignias de estado",
+      "name": "Estados",
       "kind": "chip",
       "refersTo": "estado-pendiente",
-      "description": "Estado por forma y color.",
-      "html": "<span class=\"ds-st ds-st-p\">Pendiente</span> <span class=\"ds-st ds-st-a\">Aprobada</span> <span class=\"ds-st ds-st-r\">Rechazada</span>",
-      "css": ".ds-st{display:inline-block;font:700 12px 'Onest',sans-serif;padding:2px 10px;border-radius:999px}.ds-st-p{background:#FFF4CC;border:1.5px dashed #B38600;color:#5A4500}.ds-st-a{background:#D7F5EE;border:1.5px solid #0B8A7C;color:#0B5C53}.ds-st-r{background:#FFE3E4;border:1.5px solid #D63A40;color:#A1222A;text-decoration:line-through}"
+      "description": "Pendiente discontinuo ámbar, aprobada sólida, rechazada tachada.",
+      "html": "<span class=\"ds-st p\">Pendiente</span> <span class=\"ds-st a\">Aprobada</span> <span class=\"ds-st r\">Rechazada</span>",
+      "css": ".ds-st { font-family: Archivo, system-ui, sans-serif; display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; } .ds-st.p { background: rgb(244 181 63 / .16); border: 1.5px dashed #B07A0E; color: #7A5205; } .ds-st.a { border: 1.5px solid rgb(17 20 23 / .55); color: #111417; } .ds-st.r { border: 1.5px solid #7D858C; color: #4F575E; text-decoration: line-through; }"
     },
     {
-      "name": "Tile de saldo",
+      "name": "Pase",
       "kind": "card",
-      "refersTo": "tile-dinero",
-      "description": "Dinero en amarillo sol, con filas rayadas.",
-      "html": "<section class=\"ds-sun\"><h3>Tu balance</h3><div class=\"ds-sun-big\">$1.240,00</div><div class=\"ds-sun-row\"><div><small>Generado</small><b>$1.600</b></div><div><small>Pagado</small><b>$360</b></div><div><small>Horas</small><b>64,0</b></div></div><button>Cuenta de cobro</button></section>",
-      "css": ".ds-sun{background:#FFC83A;color:#12122A;border-radius:28px;padding:22px 24px;box-shadow:0 1px 2px rgba(18,18,42,.04),0 16px 32px -24px rgba(18,18,42,.35);font-family:'Onest',sans-serif;display:flex;flex-direction:column;gap:12px}.ds-sun h3{margin:0;font:600 16px 'Brygada 1918',sans-serif;letter-spacing:-.02em}.ds-sun-big{font:800 44px/1.05 'Brygada 1918',sans-serif;letter-spacing:-.04em;padding-bottom:10px;border-bottom:1.5px solid rgb(18 18 42 / .15)}.ds-sun-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ds-sun-row small{display:block;font-size:12px;color:#5A4500}.ds-sun-row b{font:700 18px 'Brygada 1918',sans-serif;letter-spacing:-.02em}.ds-sun button{font:700 14px 'Onest',sans-serif;padding:12px;border:0;border-radius:14px;background:#12122A;color:#fff;cursor:pointer}.ds-sun button:focus-visible{outline:2px solid #6D4BFF;outline-offset:2px}"
+      "refersTo": "tarjeta",
+      "description": "Firma del colaborador: campos a la izquierda, talón perforado con el reloj.",
+      "html": "<div class=\"ds-pass\"><div class=\"f\"><small>Cliente</small><b>Widely Social</b><small>Descripción</small><b>Follow ups por correo</b></div><div class=\"s\"><small>● Tiempo transcurrido</small><strong>01:24:09</strong><button>Pausar</button></div></div>",
+      "css": ".ds-pass { font-family: Archivo, system-ui, sans-serif; display: grid; grid-template-columns: 1fr 220px; background: #fff; border: 1px solid #D9DDE1; border-radius: 16px; box-shadow: 0 1px 2px rgba(17,20,23,.06), 0 10px 28px -12px rgba(17,20,23,.22); width: 560px; } .ds-pass .f, .ds-pass .s { display: flex; flex-direction: column; gap: 4px; padding: 20px 24px; } .ds-pass .s { border-left: 2px dashed #D9DDE1; } .ds-pass small { font-size: 11.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: #4F575E; } .ds-pass small:first-child::first-letter { color: #F4B53F; } .ds-pass b { font-size: 16px; margin-bottom: 8px; } .ds-pass strong { font-size: 44px; font-weight: 600; font-stretch: 78%; line-height: 1; margin: 4px 0 10px; } .ds-pass button { font-family: Archivo, system-ui, sans-serif; height: 40px; border: 0; border-radius: 10px; background: #111417; color: #fff; font-weight: 600; }"
     },
     {
-      "name": "Rueda del día",
+      "name": "Tablero de salidas",
       "kind": "custom",
-      "refersTo": "tile",
-      "description": "Un arco por actividad en orden de registro; arco coral con punto solo mientras corre.",
-      "html": "<div class=\"ds-wheel\"><svg viewBox=\"0 0 400 400\"><circle cx=\"200\" cy=\"200\" r=\"160\" fill=\"none\" stroke=\"#E4E7F2\" stroke-width=\"30\"/><g transform=\"rotate(-90 200 200)\" fill=\"none\" stroke-width=\"30\"><circle cx=\"200\" cy=\"200\" r=\"160\" stroke=\"#6D4BFF\" stroke-dasharray=\"248 1006\"/><circle cx=\"200\" cy=\"200\" r=\"160\" stroke=\"#12B5A6\" stroke-dasharray=\"185 1006\" stroke-dashoffset=\"-251\"/><circle cx=\"200\" cy=\"200\" r=\"160\" stroke=\"#FF5A5F\" stroke-dasharray=\"122 1006\" stroke-dashoffset=\"-439\"/></g></svg><div class=\"ds-wheel-c\"><b>01:12:40</b><span>$18,20</span></div></div>",
-      "css": ".ds-wheel{position:relative;width:300px;aspect-ratio:1}.ds-wheel svg{position:absolute;inset:0;width:100%;height:100%}.ds-wheel-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.ds-wheel-c b{font:800 36px/1 'Brygada 1918',sans-serif;letter-spacing:-.04em;color:#12122A}.ds-wheel-c span{font:700 17px 'Onest',sans-serif;color:#12122A;margin-top:6px}"
+      "refersTo": "tablero",
+      "description": "Filas en negro con bandera de estado; ámbar solo para lo pendiente.",
+      "html": "<div class=\"ds-board\"><div class=\"h\"><b>Hoy</b><span>3.5 H</span></div><div class=\"r p\"><span>09:12</span><div><b>DP</b><small>Pieza para historias</small></div><span>2.0 h</span><em>Por aprobar</em></div><div class=\"r\"><span>11:40</span><div><b>Widely Social</b><small>Follow ups</small></div><span>1.5 h</span><em>Aprobada</em></div></div>",
+      "css": ".ds-board { font-family: Archivo, system-ui, sans-serif; background: #121619; color: #F1F3F4; border-radius: 16px; overflow: hidden; width: 560px; } .ds-board .h { display: flex; justify-content: space-between; padding: 14px 22px; } .ds-board .h span { font-size: 11.5px; letter-spacing: .07em; color: #AAB2B9; } .ds-board .r { display: grid; grid-template-columns: 60px 1fr 60px 110px; gap: 14px; align-items: center; padding: 12px 22px; border-top: 1px solid #2A3136; } .ds-board .r > span:first-child { font-size: 17px; font-weight: 600; font-stretch: 82%; } .ds-board small { display: block; color: #AAB2B9; font-size: 13px; } .ds-board em { font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; text-align: right; color: #AAB2B9; } .ds-board .r.p { background: linear-gradient(90deg, rgb(244 181 63 / .13), transparent 60%); } .ds-board .r.p em { color: #F4B53F; }"
+    },
+    {
+      "name": "Dock",
+      "kind": "nav",
+      "refersTo": "dock",
+      "description": "Barra inferior en celular, negra con el activo en ámbar.",
+      "html": "<nav class=\"ds-dock\"><a class=\"on\">Tracker</a><a>Actividad</a><a class=\"fab\">+</a><a>Cobro</a><a>Ir a…</a></nav>",
+      "css": ".ds-dock { font-family: Archivo, system-ui, sans-serif; display: flex; gap: 4px; align-items: center; background: #121619; border: 1px solid #2A3136; border-radius: 16px; padding: 8px; width: 360px; } .ds-dock a { flex: 1; text-align: center; color: #AAB2B9; font-size: 12px; padding: 10px 4px; border-radius: 10px; } .ds-dock a.on { background: #1B2024; color: #F1F3F4; box-shadow: inset 0 -2px 0 #F4B53F; } .ds-dock a.fab { flex: 0 0 46px; height: 46px; padding: 0; line-height: 46px; background: #F1F3F4; color: #121619; font-size: 20px; }"
     }
   ],
   "narrative": {
-    "northStar": "La rueda del día",
-    "overview": "El día de trabajo es una rueda. Cada actividad registrada hoy es un arco del color de su cliente, en el orden en que se registró, y el cronómetro vive en el centro. Todo lo demás se organiza alrededor de esa imagen: un mosaico de tiles blancos muy redondeados sobre un fondo lavanda frío, una tinta azul noche que hace el trabajo de las acciones y la selección, y tres acentos con un solo oficio cada uno: el amarillo sol es dinero, el coral es lo que está en vivo, el violeta es el foco. Los colores de cliente son los únicos que pueden aparecer en cantidad, porque son datos.\n\nLa densidad es de tablero, no de formulario: pocos tiles grandes en la primera vista, cifras en Brygada 1918 con peso alto y tracking cerrado, interfaz en Onest. La navegación flota en un dock oscuro abajo, en todos los anchos, y el menú completo vive en un cajón; no hay barra lateral fija ni columna larga de tarjetas. Los títulos van solos, sin rótulos encima.\n\nEl sistema reemplaza por completo a \"Cartulina de plaza\" y al anterior \"Clinical Blueprint on Frosted Paper\"; nada de esos mundos se hereda.",
+    "northStar": "Tablero de salidas",
+    "overview": "Lo que corre ahora es un pase de abordar; todo lo demás son filas en un tablero de salidas. Grises neutros, papel blanco y un tablero negro por vista. El ámbar marca solo lo que espera aprobación, lo que cambió o lo que está en vivo. Una sola familia, Archivo, angosta en cifras y títulos.",
     "keyCharacteristics": [
-      "La rueda del día (400px en escritorio) es la protagonista del colaborador; la rueda del equipo, del Centro de mando.",
-      "Tiles de 28px de radio con sombra suave difusa sobre lavanda; en oscuro, tiles azul noche sobre casi negro.",
-      "Color con oficio: tinta = acción, sol = dinero, coral = en vivo, violeta = foco, paleta de clientes = datos.",
-      "Brygada 1918 para cifras y títulos, Onest para todo lo demás; nada por debajo de 11px.",
-      "Dock flotante + cajón; el estado se lee por forma y color a la vez."
+      "Pase con talón perforado para el cronómetro",
+      "Tablero negro por vista",
+      "Ámbar como único acento",
+      "Sin colores de cliente",
+      "Archivo angosta para cifras",
+      "Barra superior de texto + Ir a… (Ctrl K)"
     ],
     "rules": [
       {
-        "name": "The One Job Rule",
-        "body": "Cada acento tiene un solo oficio: sol es dinero, coral es en vivo, violeta es foco. Si algo no es dinero, no es amarillo; si no está corriendo, no es coral.",
+        "name": "Sin colores de cliente",
+        "body": "Los clientes se distinguen por nombre; barras y gráficas en tinta.",
         "section": "colors"
       },
       {
-        "name": "The Live Only While Running Rule",
-        "body": "El arco coral y su punto existen solo mientras hay tiempo en el cronómetro. Corriendo: arco pleno con punto al final. En pausa: el arco queda al 40% de opacidad y sin punto. Detenido o registrado: desaparece y la actividad pasa a ser un arco del color de su cliente.",
+        "name": "Ámbar solo para pendiente o en vivo",
+        "body": "Ningún otro uso del acento.",
         "section": "colors"
       },
       {
-        "name": "The Sun Is Fixed Rule",
-        "body": "Los tiles de dinero son amarillo sol con texto tinta en claro y en oscuro; no se oscurecen con el tema.",
+        "name": "Un tablero por vista",
+        "body": "Si hay dos tableros negros, uno sobra.",
         "section": "colors"
       },
       {
-        "name": "The 11px Floor Rule",
-        "body": "Ningún texto baja de 11px; los `text-[9px]` y `text-[10px]` heredados se elevan a 11px dentro del tablero.",
-        "section": "typography"
-      },
-      {
-        "name": "The Tracking Floor Rule",
-        "body": "El tracking negativo nunca pasa de -0.04em, ni siquiera en las cifras más grandes.",
-        "section": "typography"
-      },
-      {
-        "name": "The Tabular Figures Rule",
-        "body": "Toda cifra que cambia (cronómetro, tablas, totales de leyenda) usa `font-variant-numeric: tabular-nums`.",
-        "section": "typography"
-      },
-      {
-        "name": "The No Tile In Tile Rule",
-        "body": "Un tile no contiene otro tile: dentro del saldo y del presupuesto las cifras se separan con filas rayadas, no con recuadros, y el cronómetro de administración se queda sin tarjeta.",
+        "name": "Solo el pase levanta",
+        "body": "Las demás superficies son planas con borde de 1px.",
         "section": "elevation"
+      },
+      {
+        "name": "Una familia",
+        "body": "Archivo; ancho 78–85% para cifras y títulos.",
+        "section": "typography"
       }
     ],
     "dos": [
-      "**Do** mantener cada acento en su oficio: tinta para acciones, sol (#FFC83A) solo para dinero, coral (#FF5A5F) solo para lo que corre, violeta (#6D4BFF) para foco.",
-      "**Do** dibujar el tiempo del día como arcos del color de su cliente, en orden de registro, con el arco coral solo mientras el cronómetro tiene tiempo (al 40% en pausa).",
-      "**Do** usar un foco visible de 2px violeta con 2px de separación en todos los controles.",
-      "**Do** comunicar el estado por forma y color a la vez: pendiente discontinuo, aprobada continua, rechazada tachada.",
-      "**Do** respetar `prefers-reduced-motion`: el pulso del punto en vivo (1.4s) y el deslizamiento del cajón (220ms, cubic-bezier(0.22, 1, 0.36, 1)) se apagan.",
-      "**Do** añadir clases solo de estilo cuando haga falta; los ids, clases y atributos `data-*` que usa `app.js` nunca se renombran ni se quitan. `ui-shell.js` lee el estado solo por `window.__tt` (solo lectura) y nunca escribe datos.",
-      "**Do** registrar todo archivo nuevo del front en `.github/workflows/deploy.yml` (copia y parámetro de versión) y en `ASSETS_TO_CACHE` de `sw.js`.",
-      "**Do** mantener AA en claro y en oscuro; la tinta media está calibrada para eso (5.6:1 y 7:1)."
+      "Usa tinta para acciones y selección",
+      "Muestra listas como filas de tablero",
+      "Marca el estado con forma además de color",
+      "Mantén foco visible de 2px en tinta"
     ],
     "donts": [
-      "**Don't** volver a una barra lateral fija ni a la columna larga de tarjetas; la navegación es dock + cajón.",
-      "**Don't** poner rótulos ni etiquetas en mayúsculas encima de los títulos; el título va solo.",
-      "**Don't** usar amarillo para algo que no sea dinero ni coral para algo que no esté en vivo (el \"+\" del colaborador es lavanda, no coral).",
-      "**Don't** meter tiles dentro de tiles ni recuadros dentro de los tiles amarillos.",
-      "**Don't** bajar de 11px ni cerrar el tracking más allá de -0.04em.",
-      "**Don't** poner texto blanco sobre coral o sol; sobre ellos el texto es tinta.",
-      "**Don't** reintroducir \"Cartulina de plaza\" ni \"Clinical Blueprint on Frosted Paper\"."
+      "No vuelvas a colores por cliente, amarillo, coral o violeta",
+      "No uses una segunda familia",
+      "No renombres ids ni clases que usa app.js",
+      "No pongas sombras en todo"
     ]
   }
 }

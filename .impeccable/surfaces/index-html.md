@@ -7,16 +7,16 @@ related_targets: []
 
 # Dashboard principal (colaborador y administración)
 
-Scope: index.html portal de colaborador (#workerPortalView) y Centro de mando (#adminPortalView), más la navegación global; la paleta aplica a toda la app vía tokens. Mode: Operate.
+Scope: index.html portal de colaborador (#workerPortalView) y Centro de mando (#adminPortalView), más la navegación global y Registrar horas; la paleta aplica a toda la app vía tokens. Mode: Operate.
 Audience/job: colaboradores registran tiempo por cliente y cobran; Lina aprueba, paga y controla margen. Uso mitad computador, mitad celular.
-Constraints: ningún id, clase o data-* usado por app.js cambia; app.js solo expone su estado en solo lectura (window.__tt) y ui-shell.js dibuja encima. AA en claro y oscuro, foco visible.
-History: "Cartulina de plaza" se publicó y el usuario la rechazó por ser solo un cambio de color; una segunda tanda de catálogo también fue rechazada ("algo diferente, sé creativo"). Esta dirección es propia y fue aprobada en boceto.
+Constraints: ningún id, clase o data-* usado por app.js cambia; app.js solo expone su estado en solo lectura (window.__tt) y los shells dibujan encima. AA en claro y oscuro, foco visible.
+History: "Cartulina de plaza" rechazada (solo color); "La rueda del día" publicada y luego sentida como muy cargada (demasiados colores, demasiada info a la vez, tipografía pesada). Rediseño 2: tres maquetas (A Tarjeta de fichar, B Extracto, C Tablero de salidas); el usuario eligió C, la recomendada.
 
 ## Direction contract
 
-THESIS: El día de trabajo es una rueda: cada actividad registrada es un arco del color de su cliente y el cronómetro vive en el centro. Rechaza la columna larga de tarjetas con menú lateral fijo.
-OWN-WORLD: Fondo lavanda frío #ECEEF6, tiles blancos de 28px con sombra suave, tinta azul noche #12122A para acciones, amarillo sol #FFC83A solo para dinero (saldo y presupuesto), coral #FF5A5F solo para lo que está en vivo, violeta/teal/naranja y demás como colores de cliente. Unbounded para cifras y títulos, Onest para la interfaz.
-STORY: El colaborador ve su día como rueda, inicia o registra desde el mismo tile, lee su saldo en el tile amarillo y su semana en barras por cliente. Lina ve el presupuesto en amarillo y la semana del equipo como rueda por cliente.
-FIRST VIEWPORT: Barra superior con filtros de período y TRM; mosaico: tile grande del cronómetro (rueda de 400px a la izquierda con el tiempo en el centro; a la derecha "Ahora", campos, leyenda por cliente, controles y Registrar), a la derecha tile amarillo de saldo y tile de semana con barras. Dock flotante abajo (Tracker, Actividad, +, Cobro, Más) y el menú completo como cajón.
-FORM: La rueda del día, dirección propia fuera de la lista sorteada tras dos rechazos. seed:958f3c428a32e60c
+THESIS: El trabajo es un tablero de salidas: lo que corre ahora es un pase de abordar y todo lo demás son filas ordenadas en un tablero oscuro, donde solo lo que cambió o espera aprobación se enciende en ámbar. Rechaza el mosaico de tiles de colores, la rueda y los gráficos decorativos.
+OWN-WORLD: Fondo gris neutro #EDEFF1, papel blanco, tinta #111417; un tablero negro #121619 por vista con texto #F1F3F4 / #AAB2B9 y reglas #2A3136; ámbar #F4B53F solo para pendiente y en vivo. Sin colores de cliente. Archivo (ancho 80–85 % en cifras y títulos), rótulos en mayúsculas pequeñas con tracking. Radio 16px, sombras mínimas.
+STORY: El colaborador ve su pase (cliente, categoría, descripción, tiempo y controles en el talón) y debajo el tablero de hoy; su saldo y semana en paneles blancos sobrios. Lina ve el tablero del equipo con saldos y pendientes en ámbar, aprueba fila por fila, paga desde la nómina.
+FIRST VIEWPORT: Barra superior blanca: marca, buscador "Ir a…" (Ctrl K) y enlaces de sección en texto; colaborador: pase a todo el ancho con talón perforado a la derecha (tiempo grande y controles), tablero de hoy debajo, saldo y semana a la derecha; admin: pase de dinero (recaudo, nómina, pagado, por pagar, disponible) y tablero del equipo. Dock oscuro abajo en celular.
+FORM: Tablero de salidas + pase de abordar (catálogo vernacular-ephemera-boarding-pass-and-gate-board, ganó como challenger competitivo y fue la recomendada). seed:6ba81ba4ad1147b6
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

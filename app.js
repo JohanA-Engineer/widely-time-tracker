@@ -4833,7 +4833,7 @@ function renderProductivityCharts() {
         datasets: [{
           label: "Horas trabajadas",
           data: chartData,
-          backgroundColor: "#6D4BFF",
+          backgroundColor: isDark ? "#F1F3F4" : "#111417",
           hoverBackgroundColor: "#8A70FF",
           borderRadius: 6,
           borderSkipped: false,
@@ -4846,10 +4846,10 @@ function renderProductivityCharts() {
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: isDark ? "#171933" : "#FFFFFF",
+            backgroundColor: isDark ? "#181C1F" : "#FFFFFF",
             titleColor: isDark ? "#FAFAFA" : "#0A0A0A",
-            bodyColor: isDark ? "#A3A6C4" : "#5B5E78",
-            borderColor: isDark ? "#2A2D4D" : "#DFE2EE",
+            bodyColor: isDark ? "#AAB2B9" : "#4F575E",
+            borderColor: isDark ? "#2E3439" : "#D9DDE1",
             borderWidth: 1,
             padding: 10,
             cornerRadius: 8,
@@ -4862,8 +4862,8 @@ function renderProductivityCharts() {
           x: {
             grid: { display: false },
             ticks: {
-              color: isDark ? "#A3A6C4" : "#5B5E78",
-              font: { family: "'Onest', sans-serif", size: 10 }
+              color: isDark ? "#AAB2B9" : "#4F575E",
+              font: { family: "'Archivo', sans-serif", size: 10 }
             }
           },
           y: {
@@ -4872,8 +4872,8 @@ function renderProductivityCharts() {
               color: isDark ? "rgba(255, 255, 255, 0.05)" : "#E5E5E5"
             },
             ticks: {
-              color: isDark ? "#A3A6C4" : "#5B5E78",
-              font: { family: "'Onest', sans-serif", size: 10 },
+              color: isDark ? "#AAB2B9" : "#4F575E",
+              font: { family: "'Archivo', sans-serif", size: 10 },
               callback: (v) => `${v}h`
             }
           }
@@ -4922,7 +4922,7 @@ function renderProductivityCharts() {
           data: catData,
           backgroundColor: catColors,
           borderWidth: 2,
-          borderColor: isDark ? "#171933" : "#FFFFFF",
+          borderColor: isDark ? "#181C1F" : "#FFFFFF",
           hoverOffset: 4
         }]
       },
@@ -4934,18 +4934,18 @@ function renderProductivityCharts() {
           legend: {
             position: "bottom",
             labels: {
-              color: isDark ? "#A3A6C4" : "#5B5E78",
+              color: isDark ? "#AAB2B9" : "#4F575E",
               boxWidth: 8,
               boxHeight: 8,
               padding: 10,
-              font: { family: "'Onest', sans-serif", size: 10 }
+              font: { family: "'Archivo', sans-serif", size: 10 }
             }
           },
           tooltip: {
-            backgroundColor: isDark ? "#171933" : "#FFFFFF",
+            backgroundColor: isDark ? "#181C1F" : "#FFFFFF",
             titleColor: isDark ? "#FAFAFA" : "#0A0A0A",
-            bodyColor: isDark ? "#A3A6C4" : "#5B5E78",
-            borderColor: isDark ? "#2A2D4D" : "#DFE2EE",
+            bodyColor: isDark ? "#AAB2B9" : "#4F575E",
+            borderColor: isDark ? "#2E3439" : "#D9DDE1",
             borderWidth: 1,
             padding: 10,
             cornerRadius: 8,
@@ -8939,9 +8939,9 @@ function renderSummary(scope, worker) {
   }
   if (typeof Chart !== "undefined" && els.chart) {
     const isDark = document.documentElement.classList.contains("dark");
-    const ink = "#6D4BFF";
-    const soft = "rgba(255, 200, 58, 0.7)";
-    const axis = isDark ? "#A3A6C4" : "#5B5E78";
+    const ink = isDark ? "#F1F3F4" : "#111417";
+    const soft = "rgba(244, 181, 63, 0.85)";
+    const axis = isDark ? "#AAB2B9" : "#4F575E";
     summaryCharts[scope] = new Chart(els.chart.getContext("2d"), {
       type: "bar",
       data: {
@@ -8955,12 +8955,12 @@ function renderSummary(scope, worker) {
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-          legend: { position: "bottom", labels: { color: axis, boxWidth: 10, boxHeight: 10, font: { family: "'Onest', sans-serif", size: 11 } } },
+          legend: { position: "bottom", labels: { color: axis, boxWidth: 10, boxHeight: 10, font: { family: "'Archivo', sans-serif", size: 11 } } },
           tooltip: {
-            backgroundColor: isDark ? "#171933" : "#FFFFFF",
+            backgroundColor: isDark ? "#181C1F" : "#FFFFFF",
             titleColor: isDark ? "#FAFAFA" : "#0A0A0A",
             bodyColor: axis,
-            borderColor: isDark ? "#2A2D4D" : "#DFE2EE",
+            borderColor: isDark ? "#2E3439" : "#D9DDE1",
             borderWidth: 1,
             padding: 10,
             cornerRadius: 8,
@@ -8968,9 +8968,9 @@ function renderSummary(scope, worker) {
           }
         },
         scales: {
-          x: { stacked: true, grid: { display: false }, ticks: { color: axis, font: { family: "'Onest', sans-serif", size: 10 } } },
+          x: { stacked: true, grid: { display: false }, ticks: { color: axis, font: { family: "'Archivo', sans-serif", size: 10 } } },
           y: { stacked: true, beginAtZero: true, grid: { color: isDark ? "rgba(255, 255, 255, 0.05)" : "#E5E5E5" },
-            ticks: { color: axis, maxTicksLimit: 6, font: { family: "'Onest', sans-serif", size: 10 }, callback: (v) => `${v}h` } }
+            ticks: { color: axis, maxTicksLimit: 6, font: { family: "'Archivo', sans-serif", size: 10 }, callback: (v) => `${v}h` } }
         }
       }
     });
