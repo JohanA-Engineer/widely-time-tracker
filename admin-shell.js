@@ -24,6 +24,10 @@
     { id: "equipo", label: "Equipo", icon: "fa-solid fa-users" },
   ];
 
+  // La franja "Dinero del mes" (recaudo → disponible, % de presupuesto) queda oculta
+  // mientras se define cómo llevar el presupuesto. Para volver a mostrarla: true.
+  const SHOW_MONEY_RIVER = false;
+
   const $ = (id) => document.getElementById(id);
   const getState = () => (window.__tt && window.__tt.state) || null;
   const isAdmin = () => document.documentElement.classList.contains("role-admin");
@@ -120,8 +124,10 @@
       home.id = "adminHome";
       home.dataset.aview = "inicio";
       home.innerHTML =
-        '<section class="river-tile" aria-label="Dinero del mes"><p id="riverCaption" class="river-meta"></p>' +
-        '<div id="moneyRiver" class="river"></div></section>' +
+        (SHOW_MONEY_RIVER
+          ? '<section class="river-tile" aria-label="Dinero del mes"><p id="riverCaption" class="river-meta"></p>' +
+            '<div id="moneyRiver" class="river"></div></section>'
+          : "") +
         '<div class="home-row">' +
         '<section class="lanes-tile" aria-label="Colaboradores">' +
         '<div id="teamLanes" class="lanes"></div></section>' +
