@@ -24,9 +24,12 @@
     { id: "equipo", label: "Equipo", icon: "fa-solid fa-users" },
   ];
 
-  // La franja "Dinero del mes" (recaudo → disponible, % de presupuesto) queda oculta
-  // mientras se define cómo llevar el presupuesto. Para volver a mostrarla: true.
-  const SHOW_MONEY_RIVER = false;
+  // El presupuesto queda oculto mientras se define cómo llevarlo: la franja "Dinero del
+  // mes" de Inicio y la tarjeta "Presupuesto disponible" de Nómina (clase budget-off en
+  // <html>, regla en styles.css). Los datos y cálculos siguen igual. Para volver: true.
+  const SHOW_BUDGET = false;
+  const SHOW_MONEY_RIVER = SHOW_BUDGET;
+  document.documentElement.classList.toggle("budget-off", !SHOW_BUDGET);
 
   const $ = (id) => document.getElementById(id);
   const getState = () => (window.__tt && window.__tt.state) || null;

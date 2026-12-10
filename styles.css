@@ -3746,3 +3746,6 @@ input, textarea { caret-color: rgb(var(--c-ink)); }
   .bubble small { display: none; }
 }
 }
+
+/* Presupuesto oculto mientras se define cómo llevarlo (SHOW_BUDGET en admin-shell.js) */
+.budget-off #adminUpworkBudgetSection { display: none !important; }
