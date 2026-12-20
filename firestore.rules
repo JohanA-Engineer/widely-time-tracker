@@ -218,6 +218,18 @@ service cloud.firestore {
 
       // Solo Lina puede modificar o eliminar tareas ya registradas (auditoría financiera)
       allow update, delete: if isMasterAdmin();
+
+      // Excepción: el colaborador puede corregir solo la descripción de sus propios registros
+      // mientras siguen pendientes (no toca horas, tarifa, estado ni ningún otro campo)
+      allow update: if isAuthenticated() &&
+        resource.data.estado == "pendiente" &&
+        getUserWorkerId() != null &&
+        resource.data.trabajadorId == getUserWorkerId() &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['descripcion', 'descripcionEditadaEn', 'descripcionEditadaPor']) &&
+        request.resource.data.descripcion is string &&
+        request.resource.data.descripcion.size() > 0 &&
+        request.resource.data.descripcion.size() <= 1000;
     }
 
     // 4. Colección de Pagos y Desembolsos (/pagos/{paymentId})
