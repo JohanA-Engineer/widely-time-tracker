@@ -38,6 +38,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 # Nunca se exponen .git, scripts, reglas ni documentación.
 PUBLIC_FILES = {
     "index.html", "app.js", "env.js", "styles.css", "tailwind.min.css",
+    "ui-shell.js", "admin-shell.js", "nav-wheel.js", "registro.js",
     "sw.js", "manifest.json", "icon-192.svg", "icon-512.svg",
 }
 
