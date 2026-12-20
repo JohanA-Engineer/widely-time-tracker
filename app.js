@@ -201,7 +201,7 @@ let state = {
   artPayments: [],  // Colección 'abonosArtes' (pagos parciales de cada cuenta de cobro de artes)
   currentUser: null, // Firebase Auth user
   userProfile: null, // Perfil activo { uid, nombre, email, rol, trabajadorId }
-  filterPeriod: "all", // Filtro de liquidación: 'all', 'this_week', 'this_month', 'current_fortnight', 'last_month'
+  filterPeriod: "all", // Filtro de liquidación: 'all', 'this_week', 'two_weeks', 'this_month', 'current_fortnight', 'last_month'
   taskStatusFilter: "all", // Filtro de estado: 'all', 'pendiente', 'aprobada', 'rechazada'
   rejectTargetId: null,
   upworkWeeklyRevenue: 0, // Recaudación mensual acumulada Upwork en USD
@@ -3736,6 +3736,13 @@ function isDateInPeriod(dateStr, period) {
     return targetDate >= start && targetDate <= end;
   }
 
+  if (period === "two_weeks") {
+    // Dos semanas consecutivas: la semana pasada y la semana en curso (lunes a domingo)
+    const { start, end } = getCurrentWeekRange();
+    start.setDate(start.getDate() - 7);
+    return targetDate >= start && targetDate <= end;
+  }
+
   if (period === "this_month") {
     return targetYear === currentYear && targetMonth === currentMonth;
   }
@@ -3783,6 +3790,7 @@ function setFilterPeriod(period) {
   const labels = {
     all: "(Todo el histórico)",
     this_week: "(Esta semana)",
+    two_weeks: "(Semana pasada y esta semana)",
     this_month: "(Este mes)",
     current_fortnight: "(Quincena actual)",
     last_month: "(Mes pasado)"
@@ -4779,6 +4787,7 @@ function renderProductivityCharts() {
   const periodLabels = {
     all: "Histórico completo",
     this_week: "Semana en curso",
+    two_weeks: "Últimas 2 semanas",
     this_month: "Mes en curso",
     current_fortnight: "Quincena actual",
     last_month: "Mes anterior"
@@ -7480,6 +7489,7 @@ window.openStatementModal = function(workerId, preferredType) {
   const periodLabels = {
     all: "Todo el Histórico",
     this_week: "Semana en Curso",
+    two_weeks: "Dos Semanas (Semana Pasada y Semana en Curso)",
     this_month: "Mes en Curso",
     current_fortnight: "Quincena en Curso",
     last_month: "Mes Anterior"
@@ -7677,6 +7687,13 @@ const AGENCY_CLIENTS = [
   { label: "Treat Your Friends", match: name => name.includes("treat") }
 ];
 let agencyWeekOffset = 0;
+// Cuántas semanas consecutivas cubre la cuenta de la agencia: 1, o 2 (la semana elegida y la anterior)
+let agencyWeekSpan = 1;
+
+function getAgencyBillDays() {
+  const days = getWeekDays(agencyWeekOffset);
+  return agencyWeekSpan === 2 ? [...getWeekDays(agencyWeekOffset - 1), ...days] : days;
+}
 
 function isLinaSession() {
   const email = String(state.currentUser?.email || state.userProfile?.email || "").trim().toLowerCase();
@@ -7710,9 +7727,12 @@ function getIsoWeekNumber(date) {
 }
 
 function renderAgencyBill() {
-  const days = getWeekDays(agencyWeekOffset);
+  const days = getAgencyBillDays();
+  const first = days[0];
+  const last = days[days.length - 1];
+  const isTwoWeeks = agencyWeekSpan === 2;
   const keys = days.map(toLocalDateKey);
-  // Todas las actividades de la semana: Widely Social, Treat Your Friends y "Otros clientes".
+  // Todas las actividades del período (una o dos semanas): Widely Social, Treat Your Friends y "Otros clientes".
   // Las actividades sin tarifa (valor $0) no se cobran.
   const weekTasks = state.tasks.filter(t => keys.includes(t.fecha));
   const approvedAll = weekTasks.filter(t => isTaskApproved(t));
@@ -7720,9 +7740,18 @@ function renderAgencyBill() {
   const unratedCount = approvedAll.length - approved.length;
   const pendingCount = weekTasks.filter(t => t.estado === "pendiente").length;
 
-  const periodText = `del ${formatLongDate(days[0])} al ${formatLongDate(days[6])}`;
-  const week = getIsoWeekNumber(days[0]);
-  if (elements.agencyWeekPicker) elements.agencyWeekPicker.textContent = getWeekLabel({ start: days[0], end: days[6] });
+  const periodText = `del ${formatLongDate(first)} al ${formatLongDate(last)}`;
+  const week = getIsoWeekNumber(first);
+  const lastWeek = getIsoWeekNumber(last);
+  if (elements.agencyWeekPicker) {
+    const label = getWeekLabel({ start: first, end: last });
+    elements.agencyWeekPicker.textContent = isTwoWeeks ? label.replace(/^Semana:/, "2 semanas:") : label;
+  }
+  document.querySelectorAll("[data-agency-span]").forEach(btn => {
+    const on = Number(btn.dataset.agencySpan) === agencyWeekSpan;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
   if (elements.agencyPendingNote) {
     elements.agencyPendingNote.textContent = [
       pendingCount > 0
@@ -7733,10 +7762,11 @@ function renderAgencyBill() {
         : ""
     ].filter(Boolean).join(" ");
   }
-  elements.agencyConsecutive.textContent = `No. AG-${days[0].getFullYear()}-S${String(week).padStart(2, "0")}`;
+  const weekTag = `S${String(week).padStart(2, "0")}` + (isTwoWeeks ? `-${String(lastWeek).padStart(2, "0")}` : "");
+  elements.agencyConsecutive.textContent = `No. AG-${first.getFullYear()}-${weekTag}`;
   elements.agencyDate.textContent = formatLongDate(new Date());
-  elements.agencyPeriodTag.textContent = `Semana ${periodText}`;
-  elements.agencyConceptPeriod.textContent = `la semana ${periodText}`;
+  elements.agencyPeriodTag.textContent = `${isTwoWeeks ? "Semanas" : "Semana"} ${periodText}`;
+  elements.agencyConceptPeriod.textContent = `${isTwoWeeks ? "las semanas" : "la semana"} ${periodText}`;
 
   // Agrupar por cliente de la agencia; lo demás va en "Otros clientes" con el nombre de cada cliente
   const OTHER_CLIENTS = { label: "Otros clientes", other: true };
@@ -7756,7 +7786,7 @@ function renderAgencyBill() {
     .filter(Boolean).join(" + ") || "0.00 h";
 
   if (groups.length === 0) {
-    elements.agencyClientsDetail.innerHTML = `<div class="p-4 rounded-xl border border-line text-center text-xs text-mid">No hay actividades aprobadas con tarifa en esta semana.</div>`;
+    elements.agencyClientsDetail.innerHTML = `<div class="p-4 rounded-xl border border-line text-center text-xs text-mid">No hay actividades aprobadas con tarifa en ${isTwoWeeks ? "estas dos semanas" : "esta semana"}.</div>`;
   } else {
     elements.agencyClientsDetail.innerHTML = groups.map(g => `
       <div>
@@ -9544,6 +9574,12 @@ function setupEventListeners() {
     const agencyStep = e.target.closest("[data-agency-step]");
     if (!agencyStep) return;
     agencyWeekOffset += Number(agencyStep.dataset.agencyStep);
+    renderAgencyBill();
+  });
+  document.addEventListener("click", (e) => {
+    const spanBtn = e.target.closest("[data-agency-span]");
+    if (!spanBtn) return;
+    agencyWeekSpan = Number(spanBtn.dataset.agencySpan) === 2 ? 2 : 1;
     renderAgencyBill();
   });
 
