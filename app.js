@@ -3987,10 +3987,12 @@ function updateTasksUI() {
     }
 
     let actionButtons = "";
+    const editBtn = editTaskDescButton(t);
     if (isAdmin) {
       if (taskStatus === "pendiente") {
         actionButtons = `
           <div class="flex items-center justify-center gap-1">
+            ${editBtn}
             <button 
               onclick="window.approveTask(${jsArg(t.id)})"
               class="text-mid hover:text-mid p-1.5 rounded-lg hover:bg-ink/15 transition-colors active:scale-95"
@@ -4014,6 +4016,7 @@ function updateTasksUI() {
       } else if (taskStatus === "rechazada") {
         actionButtons = `
           <div class="flex items-center justify-center gap-1">
+            ${editBtn}
             <button 
               onclick="window.approveTask(${jsArg(t.id)})"
               class="text-mid hover:text-mid p-1.5 rounded-lg hover:bg-ink/15 transition-colors active:scale-95"
@@ -4032,6 +4035,7 @@ function updateTasksUI() {
         // Aprobada
         actionButtons = `
           <div class="flex items-center justify-center gap-1">
+            ${editBtn}
             ${t.esManual ? `
               <button 
                 onclick="window.openRejectModal(${jsArg(t.id)})"
@@ -4052,12 +4056,15 @@ function updateTasksUI() {
     } else {
       // Colaborador
       actionButtons = `
+        <div class="flex items-center justify-center gap-1">
+        ${editBtn}
         <button 
           onclick="window.requestDelete('tareas', ${jsArg(t.id)}, ${jsArg('Tarea: ' + (t.descripcion || ''))})"
           class="text-mid hover:text-ember p-1.5 rounded-lg hover:bg-ember/10 transition-colors active:scale-95"
           title="Eliminar registro">
           <i class="fa-regular fa-trash-can text-xs"></i>
         </button>
+        </div>
       `;
     }
 
@@ -7326,6 +7333,102 @@ async function handleConfirmRejectTask(e) {
   }
 }
 
+/* ---- Editar la descripción de horas registradas ----
+   Administración: cualquier registro. Colaborador: solo los suyos mientras siguen pendientes
+   (una vez aprobados entran a la nómina y solo la administración los toca). */
+function canEditTaskDescription(task) {
+  if (!task) return false;
+  const isAdmin = state.userProfile?.rol === "admin" || isMasterAdmin(state.currentUser?.email);
+  if (isAdmin) return true;
+  const myId = state.userProfile?.trabajadorId;
+  return state.userProfile?.rol === "worker" && !!myId && task.trabajadorId === myId && task.estado === "pendiente";
+}
+
+function editTaskDescButton(task) {
+  if (!canEditTaskDescription(task)) return "";
+  return `
+    <button 
+      onclick="window.openEditTaskDescription(${jsArg(task.id)})"
+      class="text-mid hover:text-ink p-1.5 rounded-lg hover:bg-ink/10 transition-colors active:scale-95"
+      title="Editar descripción" aria-label="Editar descripción">
+      <i class="fa-solid fa-pen text-xs"></i>
+    </button>`;
+}
+
+window.openEditTaskDescription = function(taskId) {
+  const task = state.tasks.find(t => t.id === taskId);
+  if (!task) {
+    showToast("Tarea no encontrada.", "error");
+    return;
+  }
+  if (!canEditTaskDescription(task)) {
+    showToast("Solo puedes editar tus registros mientras están pendientes de aprobación.", "warning");
+    return;
+  }
+  const modal = document.getElementById("editTaskDescModal");
+  const input = document.getElementById("editTaskDescInput");
+  if (!modal || !input) return;
+  document.getElementById("editTaskDescId").value = taskId;
+  const qty = Number(task.cantidadArtes) > 0
+    ? `${Number(task.cantidadArtes)} arte${Number(task.cantidadArtes) === 1 ? "" : "s"}`
+    : `${Number(task.horas || 0).toFixed(2)} h`;
+  document.getElementById("editTaskDescMeta").textContent =
+    [task.trabajadorNombre, task.fecha, task.cliente, qty].filter(Boolean).join(" · ");
+  input.value = task.descripcion || "";
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+  input.focus();
+  input.select();
+};
+
+function closeEditTaskDescModal() {
+  const modal = document.getElementById("editTaskDescModal");
+  if (!modal) return;
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+  document.getElementById("formEditTaskDesc")?.reset();
+}
+
+async function handleSaveTaskDescription(e) {
+  e.preventDefault();
+  const taskId = document.getElementById("editTaskDescId")?.value;
+  const task = state.tasks.find(t => t.id === taskId);
+  const description = (document.getElementById("editTaskDescInput")?.value || "").trim().slice(0, 1000);
+  if (!task) {
+    showToast("Tarea no encontrada.", "error");
+    return;
+  }
+  if (!description) {
+    showToast("La descripción no puede quedar vacía.", "warning");
+    return;
+  }
+  if (description === (task.descripcion || "")) {
+    closeEditTaskDescModal();
+    return;
+  }
+  const btn = document.getElementById("btnSaveEditTaskDesc");
+  if (btn) btn.disabled = true;
+  try {
+    if (db) {
+      await updateDoc(doc(db, "tareas", taskId), {
+        descripcion: description,
+        descripcionEditadaEn: serverTimestamp(),
+        descripcionEditadaPor: state.currentUser?.email || "usuario"
+      });
+    } else {
+      task.descripcion = description;
+      updateTasksUI();
+    }
+    showToast("Descripción actualizada.", "success");
+    closeEditTaskDescModal();
+  } catch (err) {
+    console.error("Error al editar la descripción:", err);
+    showToast("No se pudo guardar la descripción: " + err.message, "error");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
 let currentStatementWorkerId = null;
 let currentStatementDocType = "bill";
 
@@ -9402,6 +9505,15 @@ function setupEventListeners() {
   // Modal Rechazo de Horas Manuales
   elements.btnCancelRejectTask?.addEventListener("click", closeRejectTaskModal);
   elements.formRejectTask?.addEventListener("submit", handleConfirmRejectTask);
+  document.getElementById("formEditTaskDesc")?.addEventListener("submit", handleSaveTaskDescription);
+  document.getElementById("btnCancelEditTaskDesc")?.addEventListener("click", closeEditTaskDescModal);
+  document.getElementById("btnCloseEditTaskDesc")?.addEventListener("click", closeEditTaskDescModal);
+  document.getElementById("editTaskDescModal")?.addEventListener("click", (ev) => {
+    if (ev.target.id === "editTaskDescModal") closeEditTaskDescModal();
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && !document.getElementById("editTaskDescModal")?.classList.contains("hidden")) closeEditTaskDescModal();
+  });
   elements.rejectTaskModal?.addEventListener("click", (e) => {
     if (e.target === elements.rejectTaskModal) closeRejectTaskModal();
   });
